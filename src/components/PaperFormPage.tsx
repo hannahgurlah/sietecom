@@ -78,7 +78,12 @@ export function PaperFormPage({
   }, [currentUser.officeDivision]);
 
   const defaultNewPaper = useMemo<ResearchPaper>(() => {
-    const nextNum = initialPapers.length + 1;
+    const maxNum = initialPapers.reduce((max, p) => {
+      const match = /^RP-\d{4}-(\d+)$/i.exec(p.id.trim());
+      const num = match ? parseInt(match[1], 10) : 0;
+      return num > max ? num : max;
+    }, initialPapers.length);
+    const nextNum = maxNum + 1;
     const today = new Date().toISOString().slice(0, 10);
     return {
       id: `RP-2026-${String(nextNum).padStart(3, '0')}`,
@@ -103,7 +108,7 @@ export function PaperFormPage({
         done: false,
       })),
     };
-  }, [initialPapers.length, defaultDivisionOffice]);
+  }, [initialPapers, defaultDivisionOffice]);
 
   const [form, setForm] = useState<ResearchPaper>(() => {
     if (paperToEdit) {
