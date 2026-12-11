@@ -76,8 +76,11 @@ export function KanbanBoard({ papers, onSelectPaper }: KanbanBoardProps) {
                       <h4 className="font-display text-[15px] font-semibold leading-snug text-[#181b34]">
                         {paper.title}
                       </h4>
-                      <div className="mt-2.5 flex justify-end">
-                        <span className="rounded-full bg-[#e8f0fe] px-2.5 py-0.5 text-sm font-bold tabular-nums text-[#0047ab]">
+                      <div className="mt-2.5 flex items-center justify-between gap-2">
+                        <span className="truncate text-sm font-medium text-[#676879]">
+                          {paper.schoolDivisionOffice || paper.venue}
+                        </span>
+                        <span className="shrink-0 rounded-full bg-[#e8f0fe] px-2.5 py-0.5 text-sm font-bold tabular-nums text-[#0047ab]">
                           {paper.progress}%
                         </span>
                       </div>
