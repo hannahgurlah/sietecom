@@ -1,4 +1,6 @@
 const DEFAULT_SUPABASE_URL = 'https://auonykcbgawkintyelti.supabase.co';
+const DEFAULT_SUPABASE_ANON_KEY =
+  'sb_publishable_DHb3BLPXUOV3z_E-gJO0fQ_oNh1UIqf';
 
 export function getSupabaseConfig() {
   const url = (
@@ -7,7 +9,7 @@ export function getSupabaseConfig() {
   const key = (
     process.env.SUPABASE_SERVICE_ROLE_KEY ||
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ||
-    ''
+    DEFAULT_SUPABASE_ANON_KEY
   ).trim();
 
   return { url, key };
