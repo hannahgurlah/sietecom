@@ -375,14 +375,22 @@ function toUserRow(user: SystemUser, includeRole = true): SupabaseUserRow {
 
 export async function readPapers(): Promise<ResearchPaper[]> {
   if (isSupabaseConfigured()) {
-    const rows = await supabaseRequest<SupabasePaperRow[]>(
-      'papers?select=*&order=id.asc'
-    );
-    if (!rows || rows.length === 0) {
-      await writePapers(SEED_PAPERS);
-      return SEED_PAPERS;
+    try {
+      const rows = await supabaseRequest<SupabasePaperRow[]>(
+        'papers?select=*&order=id.asc'
+      );
+      if (!rows || rows.length === 0) {
+        try {
+          await writePapers(SEED_PAPERS);
+        } catch (seedErr) {
+          console.error('[store] Supabase seed papers failed:', seedErr);
+        }
+        return SEED_PAPERS;
+      }
+      return rows.map(fromPaperRow);
+    } catch (err) {
+      console.error('[store] Supabase readPapers failed, falling back:', err);
     }
-    return rows.map(fromPaperRow);
   }
 
   try {
@@ -390,7 +398,6 @@ export async function readPapers(): Promise<ResearchPaper[]> {
     const parsed = JSON.parse(raw) as ResearchPaper[];
     return Array.isArray(parsed) ? parsed : SEED_PAPERS;
   } catch {
-    await writePapers(SEED_PAPERS);
     return SEED_PAPERS;
   }
 }
@@ -420,20 +427,41 @@ export async function writePapers(papers: ResearchPaper[]): Promise<void> {
     return;
   }
 
-  await fs.mkdir(path.dirname(PAPERS_FILE), { recursive: true });
-  await fs.writeFile(PAPERS_FILE, JSON.stringify(papers, null, 2), 'utf-8');
+  try {
+    await fs.mkdir(path.dirname(PAPERS_FILE), { recursive: true });
+    await fs.writeFile(PAPERS_FILE, JSON.stringify(papers, null, 2), 'utf-8');
+  } catch (err) {
+    const code = (err as NodeJS.ErrnoException)?.code;
+    if (code === 'EROFS' || code === 'EACCES') {
+      await fs.writeFile(
+        path.join('/tmp', 'sietecom-papers.json'),
+        JSON.stringify(papers, null, 2),
+        'utf-8'
+      );
+    } else {
+      throw err;
+    }
+  }
 }
 
 export async function readUsers(): Promise<SystemUser[]> {
   if (isSupabaseConfigured()) {
-    const rows = await supabaseRequest<SupabaseUserRow[]>(
-      'users?select=*&order=username.asc'
-    );
-    if (!rows || rows.length === 0) {
-      await writeUsers(SEED_USERS);
-      return SEED_USERS;
+    try {
+      const rows = await supabaseRequest<SupabaseUserRow[]>(
+        'users?select=*&order=username.asc'
+      );
+      if (!rows || rows.length === 0) {
+        try {
+          await writeUsers(SEED_USERS);
+        } catch (seedErr) {
+          console.error('[store] Supabase seed users failed:', seedErr);
+        }
+        return SEED_USERS;
+      }
+      return rows.map(fromUserRow);
+    } catch (err) {
+      console.error('[store] Supabase readUsers failed, falling back:', err);
     }
-    return rows.map(fromUserRow);
   }
 
   try {
@@ -449,7 +477,6 @@ export async function readUsers(): Promise<SystemUser[]> {
       };
     });
   } catch {
-    await writeUsers(SEED_USERS);
     return SEED_USERS;
   }
 }
@@ -493,6 +520,19 @@ export async function writeUsers(users: SystemUser[]): Promise<void> {
     return;
   }
 
-  await fs.mkdir(path.dirname(USERS_FILE), { recursive: true });
-  await fs.writeFile(USERS_FILE, JSON.stringify(users, null, 2), 'utf-8');
+  try {
+    await fs.mkdir(path.dirname(USERS_FILE), { recursive: true });
+    await fs.writeFile(USERS_FILE, JSON.stringify(users, null, 2), 'utf-8');
+  } catch (err) {
+    const code = (err as NodeJS.ErrnoException)?.code;
+    if (code === 'EROFS' || code === 'EACCES') {
+      await fs.writeFile(
+        path.join('/tmp', 'sietecom-users.json'),
+        JSON.stringify(users, null, 2),
+        'utf-8'
+      );
+    } else {
+      throw err;
+    }
+  }
 }
