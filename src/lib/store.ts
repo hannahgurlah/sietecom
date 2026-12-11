@@ -403,17 +403,20 @@ export async function readPapers(): Promise<ResearchPaper[]> {
 }
 
 export async function writePapers(papers: ResearchPaper[]): Promise<void> {
+  const uniquePapers = Array.from(
+    new Map(papers.map((p) => [p.id.trim(), p])).values()
+  );
   if (isSupabaseConfigured()) {
-    if (papers.length > 0) {
+    if (uniquePapers.length > 0) {
       await supabaseRequest<SupabasePaperRow[]>('papers?on_conflict=id', {
         method: 'POST',
         headers: {
           Prefer: 'resolution=merge-duplicates,return=minimal',
         },
-        body: JSON.stringify(papers.map(toPaperRow)),
+        body: JSON.stringify(uniquePapers.map(toPaperRow)),
       });
 
-      const keepIds = papers
+      const keepIds = uniquePapers
         .map((p) => `"${p.id.replace(/"/g, '')}"`)
         .join(',');
       await supabaseRequest<void>(`papers?id=not.in.(${keepIds})`, {
@@ -482,15 +485,18 @@ export async function readUsers(): Promise<SystemUser[]> {
 }
 
 export async function writeUsers(users: SystemUser[]): Promise<void> {
+  const uniqueUsers = Array.from(
+    new Map(users.map((u) => [u.username.trim().toLowerCase(), u])).values()
+  );
   if (isSupabaseConfigured()) {
-    if (users.length > 0) {
+    if (uniqueUsers.length > 0) {
       try {
         await supabaseRequest<SupabaseUserRow[]>('users?on_conflict=username', {
           method: 'POST',
           headers: {
             Prefer: 'resolution=merge-duplicates,return=minimal',
           },
-          body: JSON.stringify(users.map((u) => toUserRow(u, true))),
+          body: JSON.stringify(uniqueUsers.map((u) => toUserRow(u, true))),
         });
       } catch (err) {
         const msg = err instanceof Error ? err.message : '';
@@ -502,7 +508,7 @@ export async function writeUsers(users: SystemUser[]): Promise<void> {
               headers: {
                 Prefer: 'resolution=merge-duplicates,return=minimal',
               },
-              body: JSON.stringify(users.map((u) => toUserRow(u, false))),
+              body: JSON.stringify(uniqueUsers.map((u) => toUserRow(u, false))),
             }
           );
         } else {
@@ -510,7 +516,7 @@ export async function writeUsers(users: SystemUser[]): Promise<void> {
         }
       }
 
-      const keepUsernames = users
+      const keepUsernames = uniqueUsers
         .map((u) => `"${u.username.replace(/"/g, '')}"`)
         .join(',');
       await supabaseRequest<void>(`users?username=not.in.(${keepUsernames})`, {
