@@ -4,18 +4,17 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useMemo, useState } from 'react';
 import {
-  ArrowLeft,
   Building2,
   CheckSquare,
   Lock,
   Plus,
   Save,
   School,
-  ShieldCheck,
   Square,
   Trash2,
   UserPlus,
 } from 'lucide-react';
+import { AppShell } from '@/components/AppHeader';
 import {
   DEFAULT_MILESTONE_LABELS,
   FUNDING_TYPES,
@@ -34,7 +33,7 @@ import {
   STAGE_META,
   formatResearchersSummary,
 } from '@/types/paper';
-import { PublicUser, formatFullName } from '@/types/user';
+import { PublicUser } from '@/types/user';
 
 interface PaperFormPageProps {
   initialPapers: ResearchPaper[];
@@ -313,47 +312,15 @@ export function PaperFormPage({
   };
 
   return (
-    <div className="min-h-screen bg-[#f6f7fb]">
-      <header className="border-b border-[#e6e9ef] bg-white">
-        <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-4 px-4 py-4 sm:px-6 lg:px-8">
-          <div className="flex items-center gap-3">
-            <Link
-              href="/"
-              className="inline-flex items-center gap-1.5 rounded-full border border-[#e6e9ef] bg-white px-3.5 py-1.5 text-xs font-semibold text-[#323338] hover:bg-[#f6f7fb]"
-            >
-              <ArrowLeft className="h-3.5 w-3.5" />
-              Back to Dashboard
-            </Link>
-            <div>
-              <span className="font-mono text-[11px] font-semibold text-[#0047ab]">
-                {isNew ? 'NEW RESEARCH PAPER' : form.id}
-              </span>
-              <h1 className="font-display text-lg font-bold text-[#181b34]">
-                {isNew ? 'Add Research Paper' : 'Manage Research Paper'}
-              </h1>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-2 rounded-full border border-[#e6e9ef] bg-[#f8f9fc] px-3.5 py-1.5">
-            <span className="text-xs font-semibold text-[#181b34]">
-              {formatFullName(currentUser)} (@{currentUser.username})
-            </span>
-            {canUpload ? (
-              <span className="inline-flex items-center gap-1 rounded-full bg-[#e3fcef] px-2.5 py-0.5 text-[10px] font-semibold text-[#00854d]">
-                <ShieldCheck className="h-3 w-3" />
-                Designated Uploader
-              </span>
-            ) : (
-              <span className="inline-flex items-center gap-1 rounded-full bg-[#eceef5] px-2.5 py-0.5 text-[10px] font-semibold text-[#676879]">
-                <Lock className="h-3 w-3" />
-                View Only
-              </span>
-            )}
-          </div>
-        </div>
-      </header>
-
-      <main className="mx-auto max-w-5xl px-4 py-8 sm:px-6 lg:px-8">
+    <AppShell
+      currentUser={currentUser}
+      activeNav="add-paper"
+      pageTitle={isNew ? 'Add Research Paper' : 'Manage Research Paper'}
+      pageBadge={isNew ? 'NEW RESEARCH PAPER' : form.id}
+      backHref="/"
+      backLabel="Back to Dashboard"
+    >
+      <div className="mx-auto max-w-5xl">
         {isNew && !canUpload && (
           <div className="mb-6 flex items-center gap-2.5 rounded-2xl border border-[#fde4b4] bg-[#fff8eb] px-4 py-3 text-xs font-medium text-[#92400e]">
             <Lock className="h-4 w-4 shrink-0 text-[#fdab3d]" />
@@ -897,7 +864,7 @@ export function PaperFormPage({
             </div>
           </div>
         </form>
-      </main>
-    </div>
+      </div>
+    </AppShell>
   );
 }

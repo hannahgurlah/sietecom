@@ -3,7 +3,8 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
-import { ArrowLeft, Plus, Save, Trash2 } from 'lucide-react';
+import { Plus, Save, Trash2 } from 'lucide-react';
+import { AppShell } from '@/components/AppHeader';
 import { PublicUser } from '@/types/user';
 
 interface UserFormPageProps {
@@ -137,30 +138,15 @@ export function UserFormPage({
   };
 
   return (
-    <div className="min-h-screen bg-[#f6f7fb]">
-      <header className="border-b border-[#e6e9ef] bg-white">
-        <div className="mx-auto flex max-w-4xl items-center justify-between gap-4 px-4 py-4 sm:px-6 lg:px-8">
-          <div className="flex items-center gap-3">
-            <Link
-              href="/users"
-              className="inline-flex items-center gap-1.5 rounded-full border border-[#e6e9ef] bg-white px-3.5 py-1.5 text-xs font-semibold text-[#323338] hover:bg-[#f6f7fb]"
-            >
-              <ArrowLeft className="h-3.5 w-3.5" />
-              Back to Users
-            </Link>
-            <div>
-              <span className="font-mono text-[11px] font-semibold text-[#0047ab]">
-                {isNew ? 'NEW USER' : `@${userToEdit?.username}`}
-              </span>
-              <h1 className="font-display text-lg font-bold text-[#181b34]">
-                {isNew ? 'Add User' : 'Manage User'}
-              </h1>
-            </div>
-          </div>
-        </div>
-      </header>
-
-      <main className="mx-auto max-w-4xl px-4 py-8 sm:px-6 lg:px-8">
+    <AppShell
+      currentUser={currentUser}
+      activeNav="add-user"
+      pageTitle={isNew ? 'Add User' : 'Manage User'}
+      pageBadge={isNew ? 'NEW USER' : `@${userToEdit?.username}`}
+      backHref="/users"
+      backLabel="Back to Users"
+    >
+      <div className="mx-auto max-w-4xl">
         {error && (
           <div className="mb-6 rounded-xl border border-[#f9c6cf] bg-[#fde8ec] px-4 py-3 text-xs font-semibold text-[#c81e3a]">
             {error}
@@ -196,7 +182,9 @@ export function UserFormPage({
 
               <div>
                 <label className="mb-1.5 block text-xs font-semibold text-[#323338]">
-                  {isNew ? 'Password (default: tmp12345)' : 'Reset Password (optional)'}
+                  {isNew
+                    ? 'Password (default: tmp12345)'
+                    : 'Reset Password (optional)'}
                 </label>
                 <input
                   type="text"
@@ -347,16 +335,12 @@ export function UserFormPage({
                 ) : (
                   <Save className="h-4 w-4" />
                 )}
-                {saving
-                  ? 'Saving...'
-                  : isNew
-                  ? 'Add User'
-                  : 'Save Changes'}
+                {saving ? 'Saving...' : isNew ? 'Add User' : 'Save Changes'}
               </button>
             </div>
           </div>
         </form>
-      </main>
-    </div>
+      </div>
+    </AppShell>
   );
 }
