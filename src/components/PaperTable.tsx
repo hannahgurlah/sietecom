@@ -1,6 +1,12 @@
 'use client';
 
-import { ArrowUpDown, Calendar, ChevronRight } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
+import {
+  ArrowUpDown,
+  Calendar,
+  ChevronLeft,
+  ChevronRight,
+} from 'lucide-react';
 import { ResearchPaper, STAGE_META } from '@/types/paper';
 import {
   PriorityBadge,
@@ -29,6 +35,8 @@ const LEFT_ACCENT_COLORS: Record<number, string> = {
   5: 'border-l-[#00c875]',
 };
 
+const PAGE_SIZE_OPTIONS = [10, 25, 50] as const;
+
 export function PaperTable({
   papers,
   sortField,
@@ -37,6 +45,23 @@ export function PaperTable({
   onSelectPaper,
   canManagePaper,
 }: PaperTableProps) {
+  const [pageSize, setPageSize] = useState<number>(10);
+  const [currentPage, setCurrentPage] = useState<number>(1);
+
+  const totalPages = Math.max(1, Math.ceil(papers.length / pageSize));
+  const safePage = Math.min(currentPage, totalPages);
+
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [papers.length, pageSize]);
+
+  const paginatedPapers = useMemo(() => {
+    const start = (safePage - 1) * pageSize;
+    return papers.slice(start, start + pageSize);
+  }, [papers, safePage, pageSize]);
+
+  const startIndex = papers.length === 0 ? 0 : (safePage - 1) * pageSize + 1;
+  const endIndex = Math.min(safePage * pageSize, papers.length);
   if (papers.length === 0) {
     return (
       <div className="rounded-2xl border border-dashed border-[#d0d4e4] bg-white p-12 text-center shadow-[0_4px_20px_rgba(24,24,56,0.04)]">
@@ -99,7 +124,7 @@ export function PaperTable({
             </tr>
           </thead>
           <tbody className="divide-y divide-[#e6e9ef] bg-white">
-            {papers.map((paper) => {
+            {paginatedPapers.map((paper) => {
               const doneMilestones = paper.milestones.filter((m) => m.done).length;
               const stageCode = STAGE_META[paper.stage].code;
               const leftBorder =
@@ -169,6 +194,95 @@ export function PaperTable({
             })}
           </tbody>
         </table>
+      </div>
+
+      {/* Pagination Footer */}
+      <div className="flex flex-wrap items-center justify-between gap-4 border-t border-[#e6e9ef] bg-[#f8f9fc] px-5 py-3.5 text-sm text-[#676879]">
+        <div className="flex flex-wrap items-center gap-4">
+          <span>
+            Showing{' '}
+            <strong className="font-semibold text-[#181b34]">
+              {startIndex}–{endIndex}
+            </strong>{' '}
+            of{' '}
+            <strong className="font-semibold text-[#181b34]">
+              {papers.length}
+            </strong>{' '}
+            papers
+          </span>
+
+          <label className="inline-flex items-center gap-2">
+            <span>Rows per page:</span>
+            <select
+              value={pageSize}
+              onChange={(e) => setPageSize(Number(e.target.value))}
+              className="rounded-lg border border-[#e6e9ef] bg-white px-2.5 py-1 text-sm font-semibold text-[#181b34] focus:border-[#0047ab] focus:outline-none"
+            >
+              {PAGE_SIZE_OPTIONS.map((size) => (
+                <option key={size} value={size}>
+                  {size}
+                </option>
+              ))}
+            </select>
+          </label>
+        </div>
+
+        <div className="flex items-center gap-1.5">
+          <button
+            type="button"
+            onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+            disabled={safePage <= 1}
+            className="inline-flex items-center gap-1 rounded-full border border-[#e6e9ef] bg-white px-3 py-1.5 text-sm font-semibold text-[#323338] transition-colors hover:bg-[#f0f2f8] disabled:cursor-not-allowed disabled:opacity-45"
+          >
+            <ChevronLeft className="h-4 w-4" />
+            Prev
+          </button>
+
+          {Array.from({ length: totalPages }, (_, idx) => idx + 1)
+            .filter(
+              (page) =>
+                page === 1 ||
+                page === totalPages ||
+                Math.abs(page - safePage) <= 1
+            )
+            .reduce<(number | 'ellipsis')[]>((acc, page, idx, arr) => {
+              if (idx > 0 && page - arr[idx - 1] > 1) {
+                acc.push('ellipsis');
+              }
+              acc.push(page);
+              return acc;
+            }, [])
+            .map((item, idx) =>
+              item === 'ellipsis' ? (
+                <span key={`el-${idx}`} className="px-2 text-sm text-[#9699a6]">
+                  …
+                </span>
+              ) : (
+                <button
+                  key={item}
+                  type="button"
+                  onClick={() => setCurrentPage(item)}
+                  className={`h-8 min-w-8 rounded-full px-2.5 text-sm font-semibold transition-colors ${
+                    item === safePage
+                      ? 'bg-[#0047ab] text-white shadow-sm'
+                      : 'border border-[#e6e9ef] bg-white text-[#323338] hover:bg-[#f0f2f8]'
+                  }`}
+                >
+                  {item}
+                </button>
+              )
+            )}
+
+          <button
+            type="button"
+            onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
+            disabled={safePage >= totalPages}
+            className="inline-flex items-center gap-1 rounded-full border border-[#e6e9ef] bg-white px-3 py-1.5 text-sm font-semibold text-[#323338] transition-colors hover:bg-[#f0f2f8] disabled:cursor-not-allowed disabled:opacity-45"
+          >
+            Next
+            <ChevronRight className="h-4 w-4" />
+          </button>
+        </div>
       </div>
     </div>
   );
