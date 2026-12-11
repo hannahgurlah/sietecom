@@ -17,6 +17,7 @@ interface PaperTableProps {
   sortAsc: boolean;
   onSort: (field: SortField) => void;
   onSelectPaper: (paper: ResearchPaper) => void;
+  canManagePaper?: (paper: ResearchPaper) => boolean;
 }
 
 const LEFT_ACCENT_COLORS: Record<number, string> = {
@@ -34,6 +35,7 @@ export function PaperTable({
   sortAsc,
   onSort,
   onSelectPaper,
+  canManagePaper,
 }: PaperTableProps) {
   if (papers.length === 0) {
     return (
@@ -41,7 +43,7 @@ export function PaperTable({
         <p className="font-display text-sm font-semibold text-[#181b34]">
           No research papers match your current filters.
         </p>
-        <p className="mt-1 text-xs text-[#676879]">
+        <p className="mt-1 text-sm text-[#676879]">
           Try clearing filters or adding a new research paper.
         </p>
       </div>
@@ -126,15 +128,15 @@ export function PaperTable({
                     <p className="mt-1 font-semibold text-[#181b34] line-clamp-1">
                       {paper.title}
                     </p>
-                    <p className="mt-0.5 text-xs text-[#676879] line-clamp-1">
+                    <p className="mt-0.5 text-sm text-[#676879] line-clamp-1">
                       {paper.authors}
                     </p>
                   </td>
                   <td className="px-4 py-4">
-                    <p className="text-xs font-semibold text-[#323338]">
+                    <p className="text-sm font-semibold text-[#323338]">
                       {paper.schoolDivisionOffice || paper.venue}
                     </p>
-                    <p className="mt-0.5 text-xs text-[#676879]">
+                    <p className="mt-0.5 text-sm text-[#676879]">
                       {paper.category}
                     </p>
                   </td>
@@ -150,15 +152,15 @@ export function PaperTable({
                   <td className="whitespace-nowrap px-4 py-4">
                     <PriorityBadge priority={paper.priority} />
                   </td>
-                  <td className="whitespace-nowrap px-4 py-4 text-xs font-medium text-[#323338]">
+                  <td className="whitespace-nowrap px-4 py-4 text-sm font-medium text-[#323338]">
                     <div className="inline-flex items-center gap-1.5">
                       <Calendar className="h-3.5 w-3.5 text-[#9699a6]" />
                       {paper.targetDate}
                     </div>
                   </td>
                   <td className="whitespace-nowrap px-5 py-4 text-right">
-                    <span className="inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-semibold text-[#0047ab] hover:bg-[#e8f0fe]">
-                      Manage
+                    <span className="inline-flex items-center gap-1 rounded-full px-3 py-1 text-sm font-semibold text-[#0047ab] hover:bg-[#e8f0fe]">
+                      {!canManagePaper || canManagePaper(paper) ? 'Manage' : 'View'}
                       <ChevronRight className="h-3.5 w-3.5" />
                     </span>
                   </td>

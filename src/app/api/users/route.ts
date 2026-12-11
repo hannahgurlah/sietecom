@@ -1,7 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getAuthenticatedUser } from '@/lib/auth';
 import { readUsers, writeUsers } from '@/lib/store';
-import { SystemUser, toPublicUser } from '@/types/user';
+import {
+  SystemUser,
+  canUserManageUsers,
+  normalizeUserRole,
+  toPublicUser,
+} from '@/types/user';
 
 export async function GET() {
   const currentUser = await getAuthenticatedUser();
@@ -16,6 +21,13 @@ export async function POST(request: NextRequest) {
   const currentUser = await getAuthenticatedUser();
   if (!currentUser) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  }
+
+  if (!canUserManageUsers(currentUser)) {
+    return NextResponse.json(
+      { error: 'Access denied: only Admin users can add or manage users.' },
+      { status: 403 }
+    );
   }
 
   try {
@@ -40,6 +52,7 @@ export async function POST(request: NextRequest) {
       .map((u) => {
         const uname = u.username!.trim();
         const prevPass = passwordMap.get(uname.toLowerCase());
+        const role = normalizeUserRole(u.role, u.canUpload, uname);
         return {
           username: uname,
           password:
@@ -51,7 +64,8 @@ export async function POST(request: NextRequest) {
           firstname: (u.firstname || '').trim(),
           lastname: (u.lastname || '').trim(),
           middlename: (u.middlename || '').trim(),
-          canUpload: Boolean(u.canUpload),
+          role,
+          canUpload: role === 'Admin' || role === 'Manager',
         };
       });
 

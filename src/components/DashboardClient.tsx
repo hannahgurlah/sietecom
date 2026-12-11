@@ -26,7 +26,12 @@ import {
   ResearchStage,
   STAGE_META,
 } from '@/types/paper';
-import { PublicUser, formatFullName } from '@/types/user';
+import {
+  PublicUser,
+  canUserAddPaper,
+  canUserManagePaper,
+  formatFullName,
+} from '@/types/user';
 import { StatsCards } from '@/components/StatsCards';
 import { StageChart } from '@/components/StageChart';
 import { PaperTable, SortField } from '@/components/PaperTable';
@@ -69,7 +74,7 @@ export function DashboardClient({
   const [saveNotice, setSaveNotice] = useState<string | null>(null);
   const [errorNotice, setErrorNotice] = useState<string | null>(null);
 
-  const canUpload = Boolean(currentUser.canUpload);
+  const canAddPaper = canUserAddPaper(currentUser);
 
   const categories = useMemo(() => {
     const set = new Set(papers.map((p) => p.category).filter(Boolean));
@@ -153,8 +158,8 @@ export function DashboardClient({
   };
 
   const handleOpenNewPaper = () => {
-    if (!canUpload) {
-      showError('Only designated users can add new research papers.');
+    if (!canAddPaper) {
+      showError('Viewer accounts cannot add new research papers.');
       return;
     }
     router.push('/papers/new');
@@ -165,6 +170,15 @@ export function DashboardClient({
   };
 
   const handleMoveStage = async (paperId: string, nextStage: ResearchStage) => {
+    const targetPaper = papers.find((p) => p.id === paperId);
+    if (targetPaper && !canUserManagePaper(currentUser, targetPaper)) {
+      showError(
+        currentUser.role === 'Manager'
+          ? `Managers can only update papers assigned to ${currentUser.officeDivision}.`
+          : 'Viewer accounts have read-only access.'
+      );
+      return;
+    }
     const today = new Date().toISOString().slice(0, 10);
     const nextPapers = papers.map((p) => {
       if (p.id !== paperId) return p;
@@ -272,7 +286,7 @@ export function DashboardClient({
               </p>
 
               {/* Avatar Stack + Metadata Row */}
-              <div className="mt-4 flex flex-wrap items-center gap-5 text-xs text-[#676879]">
+              <div className="mt-4 flex flex-wrap items-center gap-5 text-sm text-[#676879]">
                 <div className="flex items-center">
                   <div className="flex -space-x-2">
                     {initialUsers.slice(0, 3).map((u, idx) => (
@@ -328,18 +342,23 @@ export function DashboardClient({
               <div className="flex flex-wrap items-center gap-2.5 rounded-2xl border border-[#e6e9ef] bg-[#f8f9fc] px-3.5 py-2">
                 <div className="text-right">
                   <div className="flex items-center gap-1.5">
-                    <span className="text-xs font-semibold text-[#181b34]">
+                    <span className="text-sm font-semibold text-[#181b34]">
                       {formatFullName(currentUser)} (@{currentUser.username})
                     </span>
-                    {canUpload ? (
-                      <span className="inline-flex items-center gap-1 rounded-full bg-[#e3fcef] px-2.5 py-0.5 text-[10px] font-semibold text-[#00854d]">
+                    {currentUser.role === 'Admin' ? (
+                      <span className="inline-flex items-center gap-1 rounded-full bg-[#e3fcef] px-2.5 py-0.5 text-[11px] font-semibold text-[#00854d]">
                         <ShieldCheck className="h-3 w-3" />
-                        Designated Uploader
+                        Admin
+                      </span>
+                    ) : currentUser.role === 'Manager' ? (
+                      <span className="inline-flex items-center gap-1 rounded-full bg-[#e8f0fe] px-2.5 py-0.5 text-[11px] font-semibold text-[#0047ab]">
+                        <ShieldCheck className="h-3 w-3" />
+                        Manager ({currentUser.officeDivision})
                       </span>
                     ) : (
-                      <span className="inline-flex items-center gap-1 rounded-full bg-[#eceef5] px-2.5 py-0.5 text-[10px] font-semibold text-[#676879]">
+                      <span className="inline-flex items-center gap-1 rounded-full bg-[#eceef5] px-2.5 py-0.5 text-[11px] font-semibold text-[#676879]">
                         <Lock className="h-3 w-3" />
-                        View Only
+                        Viewer
                       </span>
                     )}
                   </div>
@@ -400,14 +419,13 @@ export function DashboardClient({
 
         {/* Main Workspace Canvas */}
         <main className="flex-1 px-6 py-6 sm:px-8">
-          {!canUpload && (
-            <div className="mb-5 flex items-center justify-between rounded-2xl border border-[#fde4b4] bg-[#fff8eb] px-4 py-3 text-xs text-[#92400e]">
+          {!canAddPaper && (
+            <div className="mb-5 flex items-center justify-between rounded-2xl border border-[#fde4b4] bg-[#fff8eb] px-4 py-3 text-sm text-[#92400e]">
               <div className="flex items-center gap-2">
                 <Lock className="h-4 w-4 text-[#fdab3d]" />
                 <span>
                   Signed in as <strong>{formatFullName(currentUser)}</strong> (
-                  {currentUser.officeDivision}). Only designated users can add
-                  new research papers.
+                  Viewer). You have read-only access to all SDO listings.
                 </span>
               </div>
               <Link
@@ -444,7 +462,7 @@ export function DashboardClient({
                       value={search}
                       onChange={(e) => setSearch(e.target.value)}
                       placeholder="Search by paper, researcher..."
-                      className="w-full rounded-full border border-[#e6e9ef] bg-white py-2.5 pl-10 pr-4 text-xs text-[#181b34] placeholder:text-[#9699a6] focus:border-[#0047ab] focus:outline-none focus:ring-2 focus:ring-[#0047ab]/15"
+                      className="w-full rounded-full border border-[#e6e9ef] bg-white py-2.5 pl-10 pr-4 text-sm text-[#181b34] placeholder:text-[#9699a6] focus:border-[#0047ab] focus:outline-none focus:ring-2 focus:ring-[#0047ab]/15"
                     />
                   </div>
 
@@ -452,7 +470,7 @@ export function DashboardClient({
                     <button
                       type="button"
                       onClick={() => setViewMode('kanban')}
-                      className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors ${
+                      className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-sm font-semibold transition-colors ${
                         viewMode === 'kanban'
                           ? 'bg-[#e8f0fe] text-[#0047ab]'
                           : 'text-[#676879] hover:text-[#181b34]'
@@ -464,7 +482,7 @@ export function DashboardClient({
                     <button
                       type="button"
                       onClick={() => setViewMode('table')}
-                      className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors ${
+                      className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-sm font-semibold transition-colors ${
                         viewMode === 'table'
                           ? 'bg-[#e8f0fe] text-[#0047ab]'
                           : 'text-[#676879] hover:text-[#181b34]'
@@ -480,7 +498,7 @@ export function DashboardClient({
                   <button
                     type="button"
                     onClick={() => setShowFilters(!showFilters)}
-                    className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-2 text-xs font-semibold transition-colors ${
+                    className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-2 text-sm font-semibold transition-colors ${
                       showFilters
                         ? 'border-[#0047ab] bg-[#e8f0fe] text-[#0047ab]'
                         : 'border-[#e6e9ef] bg-white text-[#323338] hover:bg-[#f6f7fb]'
@@ -493,19 +511,19 @@ export function DashboardClient({
                   <button
                     type="button"
                     onClick={handleOpenNewPaper}
-                    disabled={!canUpload}
+                    disabled={!canAddPaper}
                     title={
-                      canUpload
+                      canAddPaper
                         ? 'Add a new research paper'
-                        : 'Restricted: only designated users can add papers'
+                        : 'Restricted: Viewer accounts cannot add papers'
                     }
-                    className={`inline-flex items-center gap-1.5 rounded-full px-5 py-2.5 text-xs font-semibold transition-all ${
-                      canUpload
+                    className={`inline-flex items-center gap-1.5 rounded-full px-5 py-2.5 text-sm font-semibold transition-all ${
+                      canAddPaper
                         ? 'bg-[#0047ab] text-white shadow-[0_6px_16px_rgba(0,71,171,0.28)] hover:bg-[#003888]'
                         : 'cursor-not-allowed bg-[#e6e9ef] text-[#9699a6]'
                     }`}
                   >
-                    {canUpload ? (
+                    {canAddPaper ? (
                       <Plus className="h-4 w-4" />
                     ) : (
                       <Lock className="h-3.5 w-3.5" />
@@ -522,7 +540,7 @@ export function DashboardClient({
                     onChange={(e) =>
                       setSelectedStage(e.target.value as ResearchStage | 'All')
                     }
-                    className="rounded-xl border border-[#e6e9ef] bg-white px-3 py-2 text-xs font-medium text-[#323338] focus:border-[#0047ab] focus:outline-none"
+                    className="rounded-xl border border-[#e6e9ef] bg-white px-3 py-2 text-sm font-medium text-[#323338] focus:border-[#0047ab] focus:outline-none"
                   >
                     <option value="All">All Stages (0–5)</option>
                     {RESEARCH_STAGES.map((stage) => (
@@ -537,7 +555,7 @@ export function DashboardClient({
                     onChange={(e) =>
                       setSelectedStatus(e.target.value as PaperStatus | 'All')
                     }
-                    className="rounded-xl border border-[#e6e9ef] bg-white px-3 py-2 text-xs font-medium text-[#323338] focus:border-[#0047ab] focus:outline-none"
+                    className="rounded-xl border border-[#e6e9ef] bg-white px-3 py-2 text-sm font-medium text-[#323338] focus:border-[#0047ab] focus:outline-none"
                   >
                     <option value="All">All Statuses</option>
                     {PAPER_STATUSES.map((status) => (
@@ -550,7 +568,7 @@ export function DashboardClient({
                   <select
                     value={selectedCategory}
                     onChange={(e) => setSelectedCategory(e.target.value)}
-                    className="rounded-xl border border-[#e6e9ef] bg-white px-3 py-2 text-xs font-medium text-[#323338] focus:border-[#0047ab] focus:outline-none"
+                    className="rounded-xl border border-[#e6e9ef] bg-white px-3 py-2 text-sm font-medium text-[#323338] focus:border-[#0047ab] focus:outline-none"
                   >
                     <option value="All">All Categories</option>
                     {categories.map((cat) => (
@@ -572,7 +590,7 @@ export function DashboardClient({
                         setSelectedCategory('All');
                         setSearch('');
                       }}
-                      className="text-xs font-semibold text-[#0047ab] hover:underline"
+                      className="text-sm font-semibold text-[#0047ab] hover:underline"
                     >
                       Reset filters
                     </button>
@@ -585,6 +603,9 @@ export function DashboardClient({
                   papers={filteredPapers}
                   onSelectPaper={handleSelectPaper}
                   onMoveStage={handleMoveStage}
+                  canManagePaper={(paper) =>
+                    canUserManagePaper(currentUser, paper)
+                  }
                 />
               ) : (
                 <PaperTable
@@ -593,6 +614,9 @@ export function DashboardClient({
                   sortAsc={sortAsc}
                   onSort={handleSort}
                   onSelectPaper={handleSelectPaper}
+                  canManagePaper={(paper) =>
+                    canUserManagePaper(currentUser, paper)
+                  }
                 />
               )}
             </div>

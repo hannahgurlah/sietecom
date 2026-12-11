@@ -21,7 +21,7 @@ export function SieteLogo({ className = 'h-12 w-auto' }: { className?: string })
       <span className="text-2xl font-black tracking-tight text-[#004aad]">
         SIETE
       </span>
-      <span className="rounded-md bg-[#fbbf24] px-1.5 py-0.5 text-xs font-extrabold text-[#004aad]">
+      <span className="rounded-md bg-[#fbbf24] px-1.5 py-0.5 text-sm font-extrabold text-[#004aad]">
         .com
       </span>
     </div>

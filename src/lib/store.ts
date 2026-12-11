@@ -11,7 +11,7 @@ import {
   ResearchStage,
   Researcher,
 } from '@/types/paper';
-import { SystemUser } from '@/types/user';
+import { SystemUser, UserRole, normalizeUserRole } from '@/types/user';
 import { isSupabaseConfigured, supabaseRequest } from '@/lib/supabase';
 
 const PAPERS_FILE = path.join(process.cwd(), 'data', 'papers.json');
@@ -30,20 +30,22 @@ const SEED_USERS: SystemUser[] = [
     username: 'habasa',
     password: 'tmp12345',
     email: 'h.abasa@research.gov.ph',
-    officeDivision: 'Research & Development Division',
+    officeDivision: 'Regional Office',
     firstname: 'Hannah',
     lastname: 'Abasa',
     middlename: 'M.',
+    role: 'Admin',
     canUpload: true,
   },
   {
     username: 'msantos',
     password: 'tmp12345',
     email: 'm.santos@research.gov.ph',
-    officeDivision: 'Data Science & AI Office',
+    officeDivision: 'Cebu City',
     firstname: 'Miguel',
     lastname: 'Santos',
     middlename: 'R.',
+    role: 'Manager',
     canUpload: true,
   },
   {
@@ -54,6 +56,7 @@ const SEED_USERS: SystemUser[] = [
     firstname: 'Lucia',
     lastname: 'Reyes',
     middlename: 'D.',
+    role: 'Viewer',
     canUpload: false,
   },
   {
@@ -64,6 +67,7 @@ const SEED_USERS: SystemUser[] = [
     firstname: 'Kevin',
     lastname: 'Tan',
     middlename: 'L.',
+    role: 'Viewer',
     canUpload: false,
   },
 ];
@@ -282,6 +286,7 @@ interface SupabaseUserRow {
   firstname: string;
   lastname: string;
   middlename: string;
+  role?: string | null;
   can_upload: boolean;
 }
 
@@ -332,6 +337,11 @@ function toPaperRow(paper: ResearchPaper): SupabasePaperRow {
 }
 
 function fromUserRow(row: SupabaseUserRow): SystemUser {
+  const role: UserRole = normalizeUserRole(
+    row.role,
+    row.can_upload,
+    row.username
+  );
   return {
     username: row.username,
     password: row.password,
@@ -340,12 +350,14 @@ function fromUserRow(row: SupabaseUserRow): SystemUser {
     firstname: row.firstname || '',
     lastname: row.lastname || '',
     middlename: row.middlename || '',
-    canUpload: Boolean(row.can_upload),
+    role,
+    canUpload: role === 'Admin' || role === 'Manager',
   };
 }
 
-function toUserRow(user: SystemUser): SupabaseUserRow {
-  return {
+function toUserRow(user: SystemUser, includeRole = true): SupabaseUserRow {
+  const role = normalizeUserRole(user.role, user.canUpload, user.username);
+  const row: SupabaseUserRow = {
     username: user.username,
     password: user.password,
     email: user.email || '',
@@ -353,8 +365,12 @@ function toUserRow(user: SystemUser): SupabaseUserRow {
     firstname: user.firstname || '',
     lastname: user.lastname || '',
     middlename: user.middlename || '',
-    can_upload: Boolean(user.canUpload),
+    can_upload: role === 'Admin' || role === 'Manager',
   };
+  if (includeRole) {
+    row.role = role;
+  }
+  return row;
 }
 
 export async function readPapers(): Promise<ResearchPaper[]> {
@@ -423,7 +439,15 @@ export async function readUsers(): Promise<SystemUser[]> {
   try {
     const raw = await fs.readFile(USERS_FILE, 'utf-8');
     const parsed = JSON.parse(raw) as SystemUser[];
-    return Array.isArray(parsed) ? parsed : SEED_USERS;
+    if (!Array.isArray(parsed)) return SEED_USERS;
+    return parsed.map((u) => {
+      const role = normalizeUserRole(u.role, u.canUpload, u.username);
+      return {
+        ...u,
+        role,
+        canUpload: role === 'Admin' || role === 'Manager',
+      };
+    });
   } catch {
     await writeUsers(SEED_USERS);
     return SEED_USERS;
@@ -433,13 +457,31 @@ export async function readUsers(): Promise<SystemUser[]> {
 export async function writeUsers(users: SystemUser[]): Promise<void> {
   if (isSupabaseConfigured()) {
     if (users.length > 0) {
-      await supabaseRequest<SupabaseUserRow[]>('users?on_conflict=username', {
-        method: 'POST',
-        headers: {
-          Prefer: 'resolution=merge-duplicates,return=minimal',
-        },
-        body: JSON.stringify(users.map(toUserRow)),
-      });
+      try {
+        await supabaseRequest<SupabaseUserRow[]>('users?on_conflict=username', {
+          method: 'POST',
+          headers: {
+            Prefer: 'resolution=merge-duplicates,return=minimal',
+          },
+          body: JSON.stringify(users.map((u) => toUserRow(u, true))),
+        });
+      } catch (err) {
+        const msg = err instanceof Error ? err.message : '';
+        if (msg.includes("'role' column") || msg.includes('column "role"')) {
+          await supabaseRequest<SupabaseUserRow[]>(
+            'users?on_conflict=username',
+            {
+              method: 'POST',
+              headers: {
+                Prefer: 'resolution=merge-duplicates,return=minimal',
+              },
+              body: JSON.stringify(users.map((u) => toUserRow(u, false))),
+            }
+          );
+        } else {
+          throw err;
+        }
+      }
 
       const keepUsernames = users
         .map((u) => `"${u.username.replace(/"/g, '')}"`)

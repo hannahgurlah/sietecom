@@ -28,13 +28,13 @@ export default async function ManagePaperPage({
           <h1 className="text-lg font-bold text-slate-900">
             Research Paper Not Found
           </h1>
-          <p className="mt-1 text-xs text-slate-500">
+          <p className="mt-1 text-sm text-slate-500">
             No paper matching ID <code className="font-mono">{decodedId}</code>{' '}
             was found.
           </p>
           <Link
             href="/"
-            className="mt-4 inline-flex rounded-xl bg-[#0095e8] px-4 py-2 text-xs font-semibold text-white hover:bg-[#0284c7]"
+            className="mt-4 inline-flex rounded-xl bg-[#0095e8] px-4 py-2 text-sm font-semibold text-white hover:bg-[#0284c7]"
           >
             Back to Dashboard
           </Link>

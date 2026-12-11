@@ -46,7 +46,7 @@ export function StageChart({
             <h2 className="font-display text-sm font-semibold text-[#181b34]">
               Pipeline Distribution by Stage (0–5)
             </h2>
-            <p className="text-xs text-[#676879]">
+            <p className="text-sm text-[#676879]">
               Click any stage bar to filter the board
             </p>
           </div>
@@ -54,7 +54,7 @@ export function StageChart({
             <button
               type="button"
               onClick={() => onSelectStage('All')}
-              className="rounded-full bg-[#e8f0fe] px-3 py-1 text-xs font-semibold text-[#0047ab] hover:bg-[#d2e3fc]"
+              className="rounded-full bg-[#e8f0fe] px-3 py-1 text-sm font-semibold text-[#0047ab] hover:bg-[#d2e3fc]"
             >
               Clear stage filter
             </button>
@@ -78,7 +78,7 @@ export function StageChart({
                     : 'hover:bg-[#f6f7fb]'
                 }`}
               >
-                <span className="mb-1.5 text-xs font-bold tabular-nums text-[#181b34]">
+                <span className="mb-1.5 text-sm font-bold tabular-nums text-[#181b34]">
                   {count}
                 </span>
                 <div className="flex h-24 w-full items-end justify-center">
@@ -106,7 +106,7 @@ export function StageChart({
         <h2 className="font-display text-sm font-semibold text-[#181b34]">
           Health & Status Breakdown
         </h2>
-        <p className="mb-4 text-xs text-[#676879]">
+        <p className="mb-4 text-sm text-[#676879]">
           Current delivery status across {papers.length} papers
         </p>
 
@@ -132,7 +132,7 @@ export function StageChart({
             const pct =
               papers.length > 0 ? Math.round((count / papers.length) * 100) : 0;
             return (
-              <div key={status} className="flex items-center justify-between text-xs">
+              <div key={status} className="flex items-center justify-between text-sm">
                 <div className="flex items-center gap-2">
                   <span
                     className={`h-2.5 w-2.5 rounded-full ${statusColors[status]}`}

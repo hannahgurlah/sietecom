@@ -31,7 +31,7 @@ export function StatusBadge({
   if (block) {
     return (
       <span
-        className={`inline-flex w-full min-w-[108px] items-center justify-center rounded-md px-3 py-1.5 text-xs font-semibold shadow-sm ${solidStyles[status]}`}
+        className={`inline-flex w-full min-w-[108px] items-center justify-center rounded-md px-3 py-1.5 text-sm font-semibold shadow-sm ${solidStyles[status]}`}
       >
         {status}
       </span>
@@ -40,7 +40,7 @@ export function StatusBadge({
 
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-semibold ring-1 ring-inset ${pillStyles[status]}`}
+      className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-sm font-semibold ring-1 ring-inset ${pillStyles[status]}`}
     >
       {status}
     </span>
@@ -111,7 +111,7 @@ export function ProgressBar({
         />
       </div>
       {showLabel && (
-        <span className="w-9 text-right text-xs font-semibold tabular-nums text-[#323338]">
+        <span className="w-9 text-right text-sm font-semibold tabular-nums text-[#323338]">
           {progress}%
         </span>
       )}

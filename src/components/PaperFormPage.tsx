@@ -33,7 +33,11 @@ import {
   STAGE_META,
   formatResearchersSummary,
 } from '@/types/paper';
-import { PublicUser } from '@/types/user';
+import {
+  PublicUser,
+  canUserAddPaper,
+  canUserManagePaper,
+} from '@/types/user';
 
 interface PaperFormPageProps {
   initialPapers: ResearchPaper[];
@@ -62,7 +66,8 @@ export function PaperFormPage({
   isNew,
 }: PaperFormPageProps) {
   const router = useRouter();
-  const canUpload = Boolean(currentUser.canUpload);
+  const isManager = currentUser.role === 'Manager';
+  const isViewer = currentUser.role === 'Viewer';
 
   const defaultDivisionOffice = useMemo(() => {
     const match = SCHOOL_DIVISION_OFFICES.find(
@@ -116,6 +121,10 @@ export function PaperFormPage({
   const [saving, setSaving] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  const canManageThisPaper = isNew
+    ? canUserAddPaper(currentUser)
+    : canUserManagePaper(currentUser, form);
 
   const handleResearcherChange = (
     index: number,
@@ -189,9 +198,11 @@ export function PaperFormPage({
     e.preventDefault();
     setError(null);
 
-    if (isNew && !canUpload) {
+    if (!canManageThisPaper) {
       setError(
-        'Only designated users are permitted to upload or add research papers.'
+        isViewer
+          ? 'Viewer accounts have read-only access and cannot add or edit research papers.'
+          : `Managers can only add or edit research papers assigned to ${currentUser.officeDivision}.`
       );
       return;
     }
@@ -315,41 +326,51 @@ export function PaperFormPage({
     <AppShell
       currentUser={currentUser}
       activeNav="add-paper"
-      pageTitle={isNew ? 'Add Research Paper' : 'Manage Research Paper'}
+      pageTitle={
+        isNew
+          ? 'Add Research Paper'
+          : canManageThisPaper
+          ? 'Manage Research Paper'
+          : 'View Research Paper'
+      }
       pageBadge={isNew ? 'NEW RESEARCH PAPER' : form.id}
       backHref="/"
       backLabel="Back to Dashboard"
     >
       <div className="mx-auto max-w-5xl">
-        {isNew && !canUpload && (
-          <div className="mb-6 flex items-center gap-2.5 rounded-2xl border border-[#fde4b4] bg-[#fff8eb] px-4 py-3 text-xs font-medium text-[#92400e]">
+        {!canManageThisPaper && (
+          <div className="mb-6 flex items-center gap-2.5 rounded-2xl border border-[#fde4b4] bg-[#fff8eb] px-4 py-3 text-sm font-medium text-[#92400e]">
             <Lock className="h-4 w-4 shrink-0 text-[#fdab3d]" />
             <span>
-              Your account is View Only. Only designated users can add new
-              research papers.
+              {isViewer
+                ? 'Your account is Viewer only. You can view research papers across all SDOs, but cannot add or edit papers.'
+                : `You are signed in as Manager for ${currentUser.officeDivision}. You can view this paper (${
+                    form.schoolDivisionOffice || form.venue
+                  }), but only papers assigned to ${currentUser.officeDivision} can be edited.`}
             </span>
           </div>
         )}
 
         {error && (
-          <div className="mb-6 rounded-xl border border-[#f9c6cf] bg-[#fde8ec] px-4 py-3 text-xs font-semibold text-[#c81e3a]">
+          <div className="mb-6 rounded-xl border border-[#f9c6cf] bg-[#fde8ec] px-4 py-3 text-sm font-semibold text-[#c81e3a]">
             {error}
           </div>
         )}
 
         <form onSubmit={handleSubmit} className="space-y-6">
+          <fieldset disabled={!canManageThisPaper} className="space-y-6">
           <section className="rounded-2xl border border-[#e6e9ef] bg-white p-6 shadow-[0_4px_20px_rgba(24,24,56,0.04)]">
             <h2 className="font-display text-sm font-bold uppercase tracking-wider text-[#181b34]">
               Research Details
             </h2>
-            <p className="mt-0.5 text-xs text-[#676879]">
+            <p className="mt-0.5 text-sm text-[#676879]">
               Enter the research title, funding source, and school division or
               office.
             </p>
 
             <div className="mt-5 grid grid-cols-1 gap-5 sm:grid-cols-2">
               <div className="sm:col-span-2">
-                <label className="mb-1.5 block text-xs font-semibold text-[#323338]">
+                <label className="mb-1.5 block text-sm font-semibold text-[#323338]">
                   Research Title *
                 </label>
                 <input
@@ -363,7 +384,7 @@ export function PaperFormPage({
               </div>
 
               <div>
-                <label className="mb-1.5 block text-xs font-semibold text-[#323338]">
+                <label className="mb-1.5 block text-sm font-semibold text-[#323338]">
                   Funding *
                 </label>
                 <select
@@ -389,7 +410,7 @@ export function PaperFormPage({
 
               {form.fundingType === 'Others' && (
                 <div>
-                  <label className="mb-1.5 block text-xs font-semibold text-[#323338]">
+                  <label className="mb-1.5 block text-sm font-semibold text-[#323338]">
                     Funding Agency or Office *
                   </label>
                   <input
@@ -406,11 +427,17 @@ export function PaperFormPage({
               )}
 
               <div className={form.fundingType === 'Others' ? 'sm:col-span-2' : ''}>
-                <label className="mb-1.5 block text-xs font-semibold text-[#323338]">
+                <label className="mb-1.5 block text-sm font-semibold text-[#323338]">
                   School Division / Office *
+                  {isManager && canManageThisPaper && (
+                    <span className="ml-2 text-sm font-normal text-[#676879]">
+                      (Locked to your assigned SDO)
+                    </span>
+                  )}
                 </label>
                 <select
                   required
+                  disabled={isManager || !canManageThisPaper}
                   value={form.schoolDivisionOffice}
                   onChange={(e) =>
                     setForm({
@@ -419,7 +446,7 @@ export function PaperFormPage({
                       venue: e.target.value,
                     })
                   }
-                  className="w-full rounded-xl border border-[#e6e9ef] bg-white px-3.5 py-2.5 text-sm text-[#181b34] focus:border-[#0047ab] focus:outline-none"
+                  className="w-full rounded-xl border border-[#e6e9ef] bg-white px-3.5 py-2.5 text-sm text-[#181b34] focus:border-[#0047ab] focus:outline-none disabled:cursor-not-allowed disabled:bg-[#f6f7fb] disabled:text-[#676879]"
                 >
                   {form.schoolDivisionOffice &&
                     !SCHOOL_DIVISION_OFFICES.includes(
@@ -438,7 +465,7 @@ export function PaperFormPage({
               </div>
 
               <div>
-                <label className="mb-1.5 block text-xs font-semibold text-[#323338]">
+                <label className="mb-1.5 block text-sm font-semibold text-[#323338]">
                   Research Category / Track
                 </label>
                 <input
@@ -460,7 +487,7 @@ export function PaperFormPage({
                 <h2 className="font-display text-sm font-bold uppercase tracking-wider text-[#181b34]">
                   Researchers ({form.researchers.length})
                 </h2>
-                <p className="mt-0.5 text-xs text-[#676879]">
+                <p className="mt-0.5 text-sm text-[#676879]">
                   Add one or more researchers with their assignment (School or
                   Office). School assignment requires Name of School and School
                   ID; Office assignment requires Name of Office.
@@ -469,7 +496,7 @@ export function PaperFormPage({
               <button
                 type="button"
                 onClick={handleAddResearcherLine}
-                className="inline-flex items-center gap-1.5 rounded-full border border-[#bdd4f8] bg-[#e8f0fe] px-3.5 py-2 text-xs font-semibold text-[#0047ab] hover:bg-[#d2e3fc]"
+                className="inline-flex items-center gap-1.5 rounded-full border border-[#bdd4f8] bg-[#e8f0fe] px-3.5 py-2 text-sm font-semibold text-[#0047ab] hover:bg-[#d2e3fc]"
               >
                 <UserPlus className="h-3.5 w-3.5" />
                 Add Another Line
@@ -483,14 +510,14 @@ export function PaperFormPage({
                   className="rounded-2xl border border-[#e6e9ef] bg-[#f8f9fc] p-4"
                 >
                   <div className="mb-3 flex items-center justify-between">
-                    <span className="text-xs font-bold text-[#181b34]">
+                    <span className="text-sm font-bold text-[#181b34]">
                       Researcher #{idx + 1}
                     </span>
                     {form.researchers.length > 1 && (
                       <button
                         type="button"
                         onClick={() => handleRemoveResearcherLine(idx)}
-                        className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium text-[#df2f4a] hover:bg-[#fde8ec]"
+                        className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-sm font-medium text-[#df2f4a] hover:bg-[#fde8ec]"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
                         Remove
@@ -513,7 +540,7 @@ export function PaperFormPage({
                           })
                         }
                         placeholder="Dela Cruz"
-                        className="w-full rounded-xl border border-[#e6e9ef] bg-white px-3 py-2 text-xs text-[#181b34] focus:border-[#0047ab] focus:outline-none"
+                        className="w-full rounded-xl border border-[#e6e9ef] bg-white px-3 py-2 text-sm text-[#181b34] focus:border-[#0047ab] focus:outline-none"
                       />
                     </div>
 
@@ -531,7 +558,7 @@ export function PaperFormPage({
                           })
                         }
                         placeholder="Juan"
-                        className="w-full rounded-xl border border-[#e6e9ef] bg-white px-3 py-2 text-xs text-[#181b34] focus:border-[#0047ab] focus:outline-none"
+                        className="w-full rounded-xl border border-[#e6e9ef] bg-white px-3 py-2 text-sm text-[#181b34] focus:border-[#0047ab] focus:outline-none"
                       />
                     </div>
 
@@ -548,7 +575,7 @@ export function PaperFormPage({
                           })
                         }
                         placeholder="R."
-                        className="w-full rounded-xl border border-[#e6e9ef] bg-white px-3 py-2 text-xs text-[#181b34] focus:border-[#0047ab] focus:outline-none"
+                        className="w-full rounded-xl border border-[#e6e9ef] bg-white px-3 py-2 text-sm text-[#181b34] focus:border-[#0047ab] focus:outline-none"
                       />
                     </div>
 
@@ -568,7 +595,7 @@ export function PaperFormPage({
                                   assignment: assign as ResearcherAssignment,
                                 })
                               }
-                              className={`flex flex-1 items-center justify-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold transition-colors ${
+                              className={`flex flex-1 items-center justify-center gap-1.5 rounded-xl border px-3 py-2 text-sm font-semibold transition-colors ${
                                 selected
                                   ? 'border-[#0047ab] bg-[#e8f0fe] text-[#0047ab]'
                                   : 'border-[#e6e9ef] bg-white text-[#676879] hover:bg-[#f6f7fb]'
@@ -602,7 +629,7 @@ export function PaperFormPage({
                               })
                             }
                             placeholder="e.g., Cebu City National Science High School"
-                            className="w-full rounded-xl border border-[#e6e9ef] bg-white px-3 py-2 text-xs text-[#181b34] focus:border-[#0047ab] focus:outline-none"
+                            className="w-full rounded-xl border border-[#e6e9ef] bg-white px-3 py-2 text-sm text-[#181b34] focus:border-[#0047ab] focus:outline-none"
                           />
                         </div>
                         <div>
@@ -619,7 +646,7 @@ export function PaperFormPage({
                               })
                             }
                             placeholder="e.g., 303145 (6-digit DepEd School ID)"
-                            className="w-full rounded-xl border border-[#e6e9ef] bg-white px-3 py-2 text-xs text-[#181b34] focus:border-[#0047ab] focus:outline-none"
+                            className="w-full rounded-xl border border-[#e6e9ef] bg-white px-3 py-2 text-sm text-[#181b34] focus:border-[#0047ab] focus:outline-none"
                           />
                         </div>
                       </>
@@ -638,7 +665,7 @@ export function PaperFormPage({
                             })
                           }
                           placeholder="e.g., Curriculum Implementation Division (CID)"
-                          className="w-full rounded-xl border border-[#e6e9ef] bg-white px-3 py-2 text-xs text-[#181b34] focus:border-[#0047ab] focus:outline-none"
+                          className="w-full rounded-xl border border-[#e6e9ef] bg-white px-3 py-2 text-sm text-[#181b34] focus:border-[#0047ab] focus:outline-none"
                         />
                       </div>
                     )}
@@ -652,14 +679,14 @@ export function PaperFormPage({
             <h2 className="font-display text-sm font-bold uppercase tracking-wider text-[#181b34]">
               Progress Stage & Milestones (0–5)
             </h2>
-            <p className="mt-0.5 text-xs text-[#676879]">
+            <p className="mt-0.5 text-sm text-[#676879]">
               Track liquidation, dissemination, utilization, and SieteSuri
               archival status.
             </p>
 
             <div className="mt-5 grid grid-cols-1 gap-5 sm:grid-cols-2">
               <div className="sm:col-span-2">
-                <label className="mb-1.5 block text-xs font-semibold text-[#323338]">
+                <label className="mb-1.5 block text-sm font-semibold text-[#323338]">
                   Progress Stage
                 </label>
                 <select
@@ -689,7 +716,7 @@ export function PaperFormPage({
               </div>
 
               <div>
-                <label className="mb-1.5 block text-xs font-semibold text-[#323338]">
+                <label className="mb-1.5 block text-sm font-semibold text-[#323338]">
                   Status
                 </label>
                 <select
@@ -708,7 +735,7 @@ export function PaperFormPage({
               </div>
 
               <div>
-                <label className="mb-1.5 block text-xs font-semibold text-[#323338]">
+                <label className="mb-1.5 block text-sm font-semibold text-[#323338]">
                   Priority & Target Date
                 </label>
                 <div className="grid grid-cols-2 gap-2">
@@ -738,10 +765,10 @@ export function PaperFormPage({
 
               <div className="sm:col-span-2">
                 <div className="mb-1.5 flex items-center justify-between">
-                  <label className="text-xs font-semibold text-[#323338]">
+                  <label className="text-sm font-semibold text-[#323338]">
                     Completion Progress
                   </label>
-                  <span className="text-xs font-bold tabular-nums text-[#0047ab]">
+                  <span className="text-sm font-bold tabular-nums text-[#0047ab]">
                     {form.progress}%
                   </span>
                 </div>
@@ -758,7 +785,7 @@ export function PaperFormPage({
               </div>
 
               <div className="sm:col-span-2">
-                <label className="mb-2 block text-xs font-semibold text-[#323338]">
+                <label className="mb-2 block text-sm font-semibold text-[#323338]">
                   Stage Milestones (click to toggle & sync %)
                 </label>
                 <div className="grid grid-cols-1 gap-2 rounded-2xl border border-[#e6e9ef] bg-[#f8f9fc] p-3">
@@ -767,7 +794,7 @@ export function PaperFormPage({
                       key={m.id}
                       type="button"
                       onClick={() => toggleMilestone(m.id)}
-                      className={`flex items-center gap-2.5 rounded-xl px-3 py-2 text-left text-xs transition-colors ${
+                      className={`flex items-center gap-2.5 rounded-xl px-3 py-2 text-left text-sm transition-colors ${
                         m.done
                           ? 'bg-[#e3fcef] text-[#00854d]'
                           : 'bg-white text-[#323338] hover:bg-[#f0f2f8]'
@@ -787,7 +814,7 @@ export function PaperFormPage({
               </div>
 
               <div className="sm:col-span-2">
-                <label className="mb-1.5 block text-xs font-semibold text-[#323338]">
+                <label className="mb-1.5 block text-sm font-semibold text-[#323338]">
                   Progress Notes & Remarks
                 </label>
                 <textarea
@@ -801,25 +828,27 @@ export function PaperFormPage({
             </div>
           </section>
 
+          </fieldset>
+
           <div className="flex flex-wrap items-center justify-between gap-4 pt-2">
-            {!isNew ? (
+            {!isNew && canManageThisPaper ? (
               confirmDelete ? (
                 <div className="flex items-center gap-2">
-                  <span className="text-xs font-semibold text-[#df2f4a]">
+                  <span className="text-sm font-semibold text-[#df2f4a]">
                     Delete {form.id}?
                   </span>
                   <button
                     type="button"
                     onClick={handleDelete}
                     disabled={saving}
-                    className="rounded-full bg-[#df2f4a] px-4 py-2 text-xs font-semibold text-white hover:bg-[#c81e3a]"
+                    className="rounded-full bg-[#df2f4a] px-4 py-2 text-sm font-semibold text-white hover:bg-[#c81e3a]"
                   >
                     Confirm Delete
                   </button>
                   <button
                     type="button"
                     onClick={() => setConfirmDelete(false)}
-                    className="rounded-full px-3 py-2 text-xs text-[#676879] hover:bg-[#e6e9ef]"
+                    className="rounded-full px-3 py-2 text-sm text-[#676879] hover:bg-[#e6e9ef]"
                   >
                     Cancel
                   </button>
@@ -828,7 +857,7 @@ export function PaperFormPage({
                 <button
                   type="button"
                   onClick={() => setConfirmDelete(true)}
-                  className="inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-semibold text-[#df2f4a] hover:bg-[#fde8ec]"
+                  className="inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-sm font-semibold text-[#df2f4a] hover:bg-[#fde8ec]"
                 >
                   <Trash2 className="h-4 w-4" />
                   Delete Paper
@@ -841,26 +870,28 @@ export function PaperFormPage({
             <div className="flex items-center gap-3">
               <Link
                 href="/"
-                className="rounded-full border border-[#e6e9ef] bg-white px-4 py-2.5 text-xs font-semibold text-[#323338] hover:bg-[#f6f7fb]"
+                className="rounded-full border border-[#e6e9ef] bg-white px-4 py-2.5 text-sm font-semibold text-[#323338] hover:bg-[#f6f7fb]"
               >
-                Cancel
+                {canManageThisPaper ? 'Cancel' : 'Back to Dashboard'}
               </Link>
-              <button
-                type="submit"
-                disabled={saving || (isNew && !canUpload)}
-                className="inline-flex items-center gap-1.5 rounded-full bg-[#0047ab] px-5 py-2.5 text-xs font-semibold text-white shadow-[0_6px_16px_rgba(0,71,171,0.28)] hover:bg-[#003888] disabled:cursor-not-allowed disabled:opacity-50"
-              >
-                {isNew ? (
-                  <Plus className="h-4 w-4" />
-                ) : (
-                  <Save className="h-4 w-4" />
-                )}
-                {saving
-                  ? 'Saving...'
-                  : isNew
-                  ? 'Save Research Paper'
-                  : 'Save Changes'}
-              </button>
+              {canManageThisPaper && (
+                <button
+                  type="submit"
+                  disabled={saving}
+                  className="inline-flex items-center gap-1.5 rounded-full bg-[#0047ab] px-5 py-2.5 text-sm font-semibold text-white shadow-[0_6px_16px_rgba(0,71,171,0.28)] hover:bg-[#003888] disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  {isNew ? (
+                    <Plus className="h-4 w-4" />
+                  ) : (
+                    <Save className="h-4 w-4" />
+                  )}
+                  {saving
+                    ? 'Saving...'
+                    : isNew
+                    ? 'Save Research Paper'
+                    : 'Save Changes'}
+                </button>
+              )}
             </div>
           </div>
         </form>

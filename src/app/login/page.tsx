@@ -45,7 +45,7 @@ export default function LoginPage() {
         <div className="mb-5 h-1 w-16 rounded-full bg-[#0047ab]" />
         <div className="flex flex-col items-start gap-1.5">
           <SieteLogo className="h-14 w-auto" />
-          <p className="text-xs font-medium text-[#676879]">
+          <p className="text-sm font-medium text-[#676879]">
             Research Paper Progress Monitoring System
           </p>
         </div>
@@ -53,19 +53,19 @@ export default function LoginPage() {
         <h1 className="font-display mt-6 text-2xl font-bold tracking-tight text-[#181b34]">
           Sign in to your workspace
         </h1>
-        <p className="mt-1.5 text-xs text-[#676879]">
+        <p className="mt-1.5 text-sm text-[#676879]">
           Enter your username and password to access the research dashboard.
         </p>
 
         {error && (
-          <div className="mt-4 rounded-xl border border-[#f9c6cf] bg-[#fde8ec] px-3.5 py-2.5 text-xs font-semibold text-[#c81e3a]">
+          <div className="mt-4 rounded-xl border border-[#f9c6cf] bg-[#fde8ec] px-3.5 py-2.5 text-sm font-semibold text-[#c81e3a]">
             {error}
           </div>
         )}
 
         <form onSubmit={handleSubmit} className="mt-5 space-y-4">
           <div>
-            <label className="mb-1.5 block text-xs font-semibold text-[#323338]">
+            <label className="mb-1.5 block text-sm font-semibold text-[#323338]">
               Username
             </label>
             <div className="relative">
@@ -83,7 +83,7 @@ export default function LoginPage() {
           </div>
 
           <div>
-            <label className="mb-1.5 block text-xs font-semibold text-[#323338]">
+            <label className="mb-1.5 block text-sm font-semibold text-[#323338]">
               Password
             </label>
             <div className="relative">

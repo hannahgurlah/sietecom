@@ -71,7 +71,7 @@ export function StatsCards({ papers }: { papers: ResearchPaper[] }) {
                 <p className="font-display mt-2 text-3xl font-bold tracking-tight text-[#181b34]">
                   {card.value}
                 </p>
-                <p className="mt-1 text-xs text-[#676879]">{card.sub}</p>
+                <p className="mt-1 text-sm text-[#676879]">{card.sub}</p>
               </div>
               <div className={`rounded-xl p-2.5 ${card.iconBg}`}>
                 <Icon className="h-5 w-5" />

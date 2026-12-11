@@ -19,6 +19,7 @@ interface KanbanBoardProps {
   papers: ResearchPaper[];
   onSelectPaper: (paper: ResearchPaper) => void;
   onMoveStage: (paperId: string, nextStage: ResearchStage) => void;
+  canManagePaper?: (paper: ResearchPaper) => boolean;
 }
 
 const STAGE_BADGE_COLORS: Record<number, string> = {
@@ -60,6 +61,7 @@ export function KanbanBoard({
   papers,
   onSelectPaper,
   onMoveStage,
+  canManagePaper,
 }: KanbanBoardProps) {
   return (
     <div className="flex gap-5 overflow-x-auto pb-6">
@@ -89,7 +91,7 @@ export function KanbanBoard({
 
             <div className="flex flex-1 flex-col gap-3.5">
               {items.length === 0 ? (
-                <div className="rounded-2xl border border-dashed border-[#d0d4e4] bg-white/70 p-6 text-center text-xs text-[#9699a6]">
+                <div className="rounded-2xl border border-dashed border-[#d0d4e4] bg-white/70 p-6 text-center text-sm text-[#9699a6]">
                   No papers in Stage {meta.code}
                 </div>
               ) : (
@@ -134,7 +136,7 @@ export function KanbanBoard({
                         <h4 className="font-display mt-3 text-[15px] font-semibold leading-snug text-[#181b34] line-clamp-2">
                           {paper.title}
                         </h4>
-                        <p className="mt-1.5 text-xs leading-relaxed text-[#676879] line-clamp-2">
+                        <p className="mt-1.5 text-sm leading-relaxed text-[#676879] line-clamp-2">
                           {paper.notes || paper.schoolDivisionOffice}
                         </p>
 
@@ -143,7 +145,7 @@ export function KanbanBoard({
                           {visibleMilestones.map((m) => (
                             <div
                               key={m.id}
-                              className="flex items-center gap-2 text-xs text-[#323338]"
+                              className="flex items-center gap-2 text-sm text-[#323338]"
                             >
                               {m.done ? (
                                 <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-[#00c875]" />
@@ -161,14 +163,14 @@ export function KanbanBoard({
                           ))}
                         </div>
 
-                        {nextStage && (
+                        {nextStage && (!canManagePaper || canManagePaper(paper)) && (
                           <button
                             type="button"
                             onClick={(e) => {
                               e.stopPropagation();
                               onMoveStage(paper.id, nextStage);
                             }}
-                            className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-[#0047ab] transition-colors hover:text-[#003888]"
+                            className="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-[#0047ab] transition-colors hover:text-[#003888]"
                           >
                             + Advance to Stage {STAGE_META[nextStage].code}
                             <ChevronRight className="h-3.5 w-3.5" />

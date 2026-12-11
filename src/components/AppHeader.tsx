@@ -10,10 +10,16 @@ import {
   LogOut,
   ShieldCheck,
   Sparkles,
+  UserCog,
   Users,
 } from 'lucide-react';
 import { SieteLogo } from '@/components/SieteLogo';
-import { PublicUser, formatFullName } from '@/types/user';
+import {
+  PublicUser,
+  canUserAddPaper,
+  canUserManageUsers,
+  formatFullName,
+} from '@/types/user';
 
 interface AppShellProps {
   currentUser: PublicUser;
@@ -35,7 +41,8 @@ export function AppShell({
   children,
 }: AppShellProps) {
   const router = useRouter();
-  const canUpload = Boolean(currentUser.canUpload);
+  const isAdmin = canUserManageUsers(currentUser);
+  const canAddPaper = canUserAddPaper(currentUser);
 
   const handleLogout = async () => {
     await fetch('/api/auth/logout', { method: 'POST' });
@@ -44,11 +51,21 @@ export function AppShell({
   };
 
   const navItems = [
-    { id: 'papers', label: 'Papers', href: '/' },
-    { id: 'add-paper', label: 'Add Paper', href: '/papers/new' },
-    { id: 'users', label: 'Users', href: '/users' },
-    { id: 'add-user', label: 'Add User', href: '/users/new' },
-  ] as const;
+    { id: 'papers', label: 'Papers', href: '/', visible: true },
+    {
+      id: 'add-paper',
+      label: 'Add Paper',
+      href: '/papers/new',
+      visible: canAddPaper,
+    },
+    { id: 'users', label: 'Users', href: '/users', visible: true },
+    {
+      id: 'add-user',
+      label: 'Add User',
+      href: '/users/new',
+      visible: isAdmin,
+    },
+  ].filter((item) => item.visible);
 
   return (
     <div className="flex min-h-screen bg-[#f6f7fb] text-[#181b34]">
@@ -118,7 +135,7 @@ export function AppShell({
               <div className="mt-4 flex flex-wrap items-center gap-3">
                 <Link
                   href={backHref}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-[#e6e9ef] bg-white px-3.5 py-1.5 text-xs font-semibold text-[#323338] transition-colors hover:bg-[#f6f7fb]"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-[#e6e9ef] bg-white px-3.5 py-1.5 text-sm font-semibold text-[#323338] transition-colors hover:bg-[#f6f7fb]"
                 >
                   <ArrowLeft className="h-3.5 w-3.5" />
                   {backLabel}
@@ -138,18 +155,23 @@ export function AppShell({
             <div className="flex flex-wrap items-center gap-2.5 rounded-2xl border border-[#e6e9ef] bg-[#f8f9fc] px-3.5 py-2">
               <div className="text-right">
                 <div className="flex items-center gap-1.5">
-                  <span className="text-xs font-semibold text-[#181b34]">
+                  <span className="text-sm font-semibold text-[#181b34]">
                     {formatFullName(currentUser)} (@{currentUser.username})
                   </span>
-                  {canUpload ? (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-[#e3fcef] px-2.5 py-0.5 text-[10px] font-semibold text-[#00854d]">
+                  {currentUser.role === 'Admin' ? (
+                    <span className="inline-flex items-center gap-1 rounded-full bg-[#e8f0fe] px-2.5 py-0.5 text-[10px] font-semibold text-[#0047ab]">
                       <ShieldCheck className="h-3 w-3" />
-                      Designated Uploader
+                      Admin
+                    </span>
+                  ) : currentUser.role === 'Manager' ? (
+                    <span className="inline-flex items-center gap-1 rounded-full bg-[#e3fcef] px-2.5 py-0.5 text-[10px] font-semibold text-[#00854d]">
+                      <UserCog className="h-3 w-3" />
+                      Manager ({currentUser.officeDivision})
                     </span>
                   ) : (
                     <span className="inline-flex items-center gap-1 rounded-full bg-[#eceef5] px-2.5 py-0.5 text-[10px] font-semibold text-[#676879]">
                       <Lock className="h-3 w-3" />
-                      View Only
+                      Viewer
                     </span>
                   )}
                 </div>
