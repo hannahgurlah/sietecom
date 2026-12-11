@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useMemo, useState } from 'react';
 import {
   Calendar,
+  Download,
   FileText,
   GitBranch,
   Kanban,
@@ -201,6 +202,86 @@ export function DashboardClient({
       `Moved ${paperId} to Stage ${STAGE_META[nextStage].code}`,
       'update'
     );
+  };
+
+  const handleDownloadCsv = () => {
+    const escapeCsv = (value: string | number | undefined | null) => {
+      const str = String(value ?? '');
+      if (/[",\n\r]/.test(str)) {
+        return `"${str.replace(/"/g, '""')}"`;
+      }
+      return str;
+    };
+
+    const headers = [
+      'Paper ID',
+      'Research Title',
+      'Funding Type',
+      'Funding Agency',
+      'School Division / Office',
+      'Category',
+      'Researchers',
+      'Researcher Assignments',
+      'Stage Code',
+      'Stage',
+      'Progress (%)',
+      'Status',
+      'Priority',
+      'Target Date',
+      'Last Updated',
+      'Milestones Completed',
+      'Notes',
+    ];
+
+    const rows = papers.map((p) => {
+      const assignments = (p.researchers || [])
+        .map((r) => {
+          const name = [r.lastname, r.firstname].filter(Boolean).join(', ');
+          if (r.assignment === 'School') {
+            return `${name} (School: ${r.schoolName || 'N/A'} | ID: ${r.schoolId || 'N/A'})`;
+          }
+          return `${name} (Office: ${r.officeName || 'N/A'})`;
+        })
+        .join('; ');
+      const doneCount = (p.milestones || []).filter((m) => m.done).length;
+      const totalCount = (p.milestones || []).length;
+      const stageCode = STAGE_META[p.stage]?.code ?? '';
+
+      return [
+        p.id,
+        p.title,
+        p.fundingType,
+        p.fundingAgency || '',
+        p.schoolDivisionOffice || p.venue || '',
+        p.category || '',
+        p.authors || '',
+        assignments,
+        stageCode,
+        p.stage,
+        p.progress,
+        p.status,
+        p.priority,
+        p.targetDate,
+        p.lastUpdated,
+        `${doneCount}/${totalCount}`,
+        p.notes || '',
+      ]
+        .map(escapeCsv)
+        .join(',');
+    });
+
+    const csvContent = '\uFEFF' + [headers.map(escapeCsv).join(','), ...rows].join('\r\n');
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    const today = new Date().toISOString().slice(0, 10);
+    link.href = url;
+    link.download = `sietecom-research-papers-${today}.csv`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+    showNotice(`Downloaded ${papers.length} research papers (CSV)`);
   };
 
   const handleLogout = async () => {
@@ -494,7 +575,18 @@ export function DashboardClient({
                   </div>
                 </div>
 
-                <div className="flex items-center gap-3">
+                <div className="flex flex-wrap items-center gap-3">
+                  <button
+                    type="button"
+                    onClick={handleDownloadCsv}
+                    disabled={papers.length === 0}
+                    title="Download all research papers as CSV"
+                    className="inline-flex items-center gap-1.5 rounded-full border border-[#e6e9ef] bg-white px-3.5 py-2 text-sm font-semibold text-[#323338] transition-colors hover:border-[#bdd4f8] hover:bg-[#e8f0fe] hover:text-[#0047ab] disabled:cursor-not-allowed disabled:opacity-50"
+                  >
+                    <Download className="h-3.5 w-3.5" />
+                    Download CSV
+                  </button>
+
                   <button
                     type="button"
                     onClick={() => setShowFilters(!showFilters)}
