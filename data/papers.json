@@ -1,0 +1,334 @@
+[
+  {
+    "id": "RP-2026-001",
+    "title": "Adaptive Federated Learning for Low-Resource Edge IoT Networks",
+    "fundingType": "BERF",
+    "fundingAgency": "",
+    "schoolDivisionOffice": "SDO Cebu City",
+    "researchers": [
+      {
+        "id": "res-1",
+        "lastname": "Abasa",
+        "firstname": "Hannah",
+        "middlename": "M.",
+        "assignment": "Office",
+        "schoolId": ""
+      },
+      {
+        "id": "res-2",
+        "lastname": "Santos",
+        "firstname": "Miguel",
+        "middlename": "R.",
+        "assignment": "School",
+        "schoolId": "303145"
+      }
+    ],
+    "authors": "Abasa, Hannah M.; Santos, Miguel R.",
+    "category": "Machine Learning",
+    "venue": "SDO Cebu City",
+    "stage": "Disseminated : SLAC Session, Inset, SDO Congress",
+    "progress": 60,
+    "status": "On Track",
+    "priority": "High",
+    "targetDate": "2026-12-20",
+    "lastUpdated": "2026-12-10",
+    "notes": "Presented during SDO Congress parallel session.",
+    "milestones": [
+      {
+        "id": "m-1",
+        "label": "1. Submitted Progress Report, First Tranche Liquidation",
+        "done": true
+      },
+      {
+        "id": "m-2",
+        "label": "2. Submitted Completed Report and Last Tranche Liquidation",
+        "done": true
+      },
+      {
+        "id": "m-3",
+        "label": "3. Disseminated : SLAC Session, Inset, SDO Congress",
+        "done": true
+      },
+      {
+        "id": "m-4",
+        "label": "4. Utilized, AIP, SIP, DEDP, REDP, Process Improvement and Program Development",
+        "done": false
+      },
+      {
+        "id": "m-5",
+        "label": "5. Archives - SieteSuri (Abstract, Bulletin, Compendium, Digest, e-Saliksik)",
+        "done": false
+      }
+    ]
+  },
+  {
+    "id": "RP-2026-002",
+    "title": "Urban Heat Island Mitigation Using Satellite Thermal Imagery in Cebu",
+    "fundingType": "Non BERF",
+    "fundingAgency": "",
+    "schoolDivisionOffice": "SDO Cebu City",
+    "researchers": [
+      {
+        "id": "res-1",
+        "lastname": "Reyes",
+        "firstname": "Lucia",
+        "middlename": "D.",
+        "assignment": "Office",
+        "schoolId": ""
+      }
+    ],
+    "authors": "Reyes, Lucia D.",
+    "category": "Environmental Science",
+    "venue": "SDO Cebu City",
+    "stage": "Submitted Completed Report and Last Tranche Liquidation",
+    "progress": 40,
+    "status": "On Track",
+    "priority": "High",
+    "targetDate": "2027-01-15",
+    "lastUpdated": "2026-12-09",
+    "notes": "Completed report and last tranche liquidation submitted.",
+    "milestones": [
+      {
+        "id": "m-1",
+        "label": "1. Submitted Progress Report, First Tranche Liquidation",
+        "done": true
+      },
+      {
+        "id": "m-2",
+        "label": "2. Submitted Completed Report and Last Tranche Liquidation",
+        "done": true
+      },
+      {
+        "id": "m-3",
+        "label": "3. Disseminated : SLAC Session, Inset, SDO Congress",
+        "done": false
+      },
+      {
+        "id": "m-4",
+        "label": "4. Utilized, AIP, SIP, DEDP, REDP, Process Improvement and Program Development",
+        "done": false
+      },
+      {
+        "id": "m-5",
+        "label": "5. Archives - SieteSuri (Abstract, Bulletin, Compendium, Digest, e-Saliksik)",
+        "done": false
+      }
+    ]
+  },
+  {
+    "id": "RP-2026-003",
+    "title": "Zero-Knowledge Proofs for Privacy-Preserving Academic Credentialing",
+    "fundingType": "Others",
+    "fundingAgency": "DOST-PCIEERD",
+    "schoolDivisionOffice": "SDO Mandaue",
+    "researchers": [
+      {
+        "id": "res-1",
+        "lastname": "Tan",
+        "firstname": "Kevin",
+        "middlename": "L.",
+        "assignment": "School",
+        "schoolId": "303210"
+      }
+    ],
+    "authors": "Tan, Kevin L.",
+    "category": "Cybersecurity",
+    "venue": "SDO Mandaue",
+    "stage": "Submitted Progress Report, First Tranche Liquidation",
+    "progress": 20,
+    "status": "At Risk",
+    "priority": "Medium",
+    "targetDate": "2027-01-05",
+    "lastUpdated": "2026-12-04",
+    "notes": "First tranche liquidation under accounting review.",
+    "milestones": [
+      {
+        "id": "m-1",
+        "label": "1. Submitted Progress Report, First Tranche Liquidation",
+        "done": true
+      },
+      {
+        "id": "m-2",
+        "label": "2. Submitted Completed Report and Last Tranche Liquidation",
+        "done": false
+      },
+      {
+        "id": "m-3",
+        "label": "3. Disseminated : SLAC Session, Inset, SDO Congress",
+        "done": false
+      },
+      {
+        "id": "m-4",
+        "label": "4. Utilized, AIP, SIP, DEDP, REDP, Process Improvement and Program Development",
+        "done": false
+      },
+      {
+        "id": "m-5",
+        "label": "5. Archives - SieteSuri (Abstract, Bulletin, Compendium, Digest, e-Saliksik)",
+        "done": false
+      }
+    ]
+  },
+  {
+    "id": "RP-2026-004",
+    "title": "Multilingual Cebuano-English Code-Switched Sentiment Analysis",
+    "fundingType": "BERF",
+    "fundingAgency": "",
+    "schoolDivisionOffice": "SDO Cebu City",
+    "researchers": [
+      {
+        "id": "res-1",
+        "lastname": "Bautista",
+        "firstname": "Ana",
+        "middlename": "C.",
+        "assignment": "School",
+        "schoolId": "303112"
+      }
+    ],
+    "authors": "Bautista, Ana C.",
+    "category": "Natural Language Processing",
+    "venue": "SDO Cebu City",
+    "stage": "Utilized, AIP, SIP, DEDP, REDP, Process Improvement and Program Development",
+    "progress": 80,
+    "status": "On Track",
+    "priority": "High",
+    "targetDate": "2026-12-28",
+    "lastUpdated": "2026-12-10",
+    "notes": "Adopted in division SIP and reading intervention program.",
+    "milestones": [
+      {
+        "id": "m-1",
+        "label": "1. Submitted Progress Report, First Tranche Liquidation",
+        "done": true
+      },
+      {
+        "id": "m-2",
+        "label": "2. Submitted Completed Report and Last Tranche Liquidation",
+        "done": true
+      },
+      {
+        "id": "m-3",
+        "label": "3. Disseminated : SLAC Session, Inset, SDO Congress",
+        "done": true
+      },
+      {
+        "id": "m-4",
+        "label": "4. Utilized, AIP, SIP, DEDP, REDP, Process Improvement and Program Development",
+        "done": true
+      },
+      {
+        "id": "m-5",
+        "label": "5. Archives - SieteSuri (Abstract, Bulletin, Compendium, Digest, e-Saliksik)",
+        "done": false
+      }
+    ]
+  },
+  {
+    "id": "RP-2026-005",
+    "title": "Solar Microgrid Load Forecasting with Physics-Informed Neural Networks",
+    "fundingType": "Others",
+    "fundingAgency": "CHED Research Grant",
+    "schoolDivisionOffice": "SDO Lapu-Lapu",
+    "researchers": [
+      {
+        "id": "res-1",
+        "lastname": "Dela Cruz",
+        "firstname": "Ramon",
+        "middlename": "S.",
+        "assignment": "Office",
+        "schoolId": ""
+      }
+    ],
+    "authors": "Dela Cruz, Ramon S.",
+    "category": "Renewable Energy",
+    "venue": "SDO Lapu-Lapu",
+    "stage": "Archives - SieteSuri (Abstract, Bulletin, Compendium, Digest, e-Saliksik)",
+    "progress": 100,
+    "status": "Completed",
+    "priority": "High",
+    "targetDate": "2026-12-18",
+    "lastUpdated": "2026-12-11",
+    "notes": "Archived in SieteSuri Compendium and e-Saliksik.",
+    "milestones": [
+      {
+        "id": "m-1",
+        "label": "1. Submitted Progress Report, First Tranche Liquidation",
+        "done": true
+      },
+      {
+        "id": "m-2",
+        "label": "2. Submitted Completed Report and Last Tranche Liquidation",
+        "done": true
+      },
+      {
+        "id": "m-3",
+        "label": "3. Disseminated : SLAC Session, Inset, SDO Congress",
+        "done": true
+      },
+      {
+        "id": "m-4",
+        "label": "4. Utilized, AIP, SIP, DEDP, REDP, Process Improvement and Program Development",
+        "done": true
+      },
+      {
+        "id": "m-5",
+        "label": "5. Archives - SieteSuri (Abstract, Bulletin, Compendium, Digest, e-Saliksik)",
+        "done": true
+      }
+    ]
+  },
+  {
+    "id": "RP-2026-006",
+    "title": "Blockchain-Based Supply Chain Traceability for Philippine Agriculture",
+    "fundingType": "Non BERF",
+    "fundingAgency": "",
+    "schoolDivisionOffice": "SDO Talisay",
+    "researchers": [
+      {
+        "id": "res-1",
+        "lastname": "Gomez",
+        "firstname": "Marco",
+        "middlename": "E.",
+        "assignment": "School",
+        "schoolId": "303305"
+      }
+    ],
+    "authors": "Gomez, Marco E.",
+    "category": "Information Systems",
+    "venue": "SDO Talisay",
+    "stage": "No Submission",
+    "progress": 0,
+    "status": "Delayed",
+    "priority": "Medium",
+    "targetDate": "2026-12-15",
+    "lastUpdated": "2026-11-28",
+    "notes": "Awaiting initial proposal and first tranche submission.",
+    "milestones": [
+      {
+        "id": "m-1",
+        "label": "1. Submitted Progress Report, First Tranche Liquidation",
+        "done": false
+      },
+      {
+        "id": "m-2",
+        "label": "2. Submitted Completed Report and Last Tranche Liquidation",
+        "done": false
+      },
+      {
+        "id": "m-3",
+        "label": "3. Disseminated : SLAC Session, Inset, SDO Congress",
+        "done": false
+      },
+      {
+        "id": "m-4",
+        "label": "4. Utilized, AIP, SIP, DEDP, REDP, Process Improvement and Program Development",
+        "done": false
+      },
+      {
+        "id": "m-5",
+        "label": "5. Archives - SieteSuri (Abstract, Bulletin, Compendium, Digest, e-Saliksik)",
+        "done": false
+      }
+    ]
+  }
+]

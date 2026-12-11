@@ -1,0 +1,280 @@
+import { promises as fs } from 'fs';
+import path from 'path';
+import {
+  DEFAULT_MILESTONE_LABELS,
+  RESEARCH_STAGES,
+  ResearchPaper,
+} from '@/types/paper';
+import { SystemUser } from '@/types/user';
+
+const PAPERS_FILE = path.join(process.cwd(), 'data', 'papers.json');
+const USERS_FILE = path.join(process.cwd(), 'data', 'users.json');
+
+function buildMilestones(completedCount: number) {
+  return DEFAULT_MILESTONE_LABELS.map((label, idx) => ({
+    id: `m-${idx + 1}`,
+    label,
+    done: idx < completedCount,
+  }));
+}
+
+const SEED_USERS: SystemUser[] = [
+  {
+    username: 'habasa',
+    password: 'tmp12345',
+    email: 'h.abasa@research.gov.ph',
+    officeDivision: 'Research & Development Division',
+    firstname: 'Hannah',
+    lastname: 'Abasa',
+    middlename: 'M.',
+    canUpload: true,
+  },
+  {
+    username: 'msantos',
+    password: 'tmp12345',
+    email: 'm.santos@research.gov.ph',
+    officeDivision: 'Data Science & AI Office',
+    firstname: 'Miguel',
+    lastname: 'Santos',
+    middlename: 'R.',
+    canUpload: true,
+  },
+  {
+    username: 'lreyes',
+    password: 'tmp12345',
+    email: 'l.reyes@research.gov.ph',
+    officeDivision: 'Environmental Monitoring Unit',
+    firstname: 'Lucia',
+    lastname: 'Reyes',
+    middlename: 'D.',
+    canUpload: false,
+  },
+  {
+    username: 'ktan',
+    password: 'tmp12345',
+    email: 'k.tan@research.gov.ph',
+    officeDivision: 'Cybersecurity & Systems Division',
+    firstname: 'Kevin',
+    lastname: 'Tan',
+    middlename: 'L.',
+    canUpload: false,
+  },
+];
+
+const SEED_PAPERS: ResearchPaper[] = [
+  {
+    id: 'RP-2026-001',
+    title: 'Adaptive Federated Learning for Low-Resource Edge IoT Networks',
+    fundingType: 'BERF',
+    fundingAgency: '',
+    schoolDivisionOffice: 'Cebu City',
+    researchers: [
+      {
+        id: 'res-1',
+        lastname: 'Abasa',
+        firstname: 'Hannah',
+        middlename: 'M.',
+        assignment: 'Office',
+        officeName: 'Policy, Planning & Research Division',
+        schoolId: '',
+      },
+      {
+        id: 'res-2',
+        lastname: 'Santos',
+        firstname: 'Miguel',
+        middlename: 'R.',
+        assignment: 'School',
+        schoolName: 'Cebu City National Science High School',
+        schoolId: '303145',
+      },
+    ],
+    authors: 'Abasa, Hannah M.; Santos, Miguel R.',
+    category: 'Machine Learning',
+    venue: 'Cebu City',
+    stage: RESEARCH_STAGES[3],
+    progress: 60,
+    status: 'On Track',
+    priority: 'High',
+    targetDate: '2026-12-20',
+    lastUpdated: '2026-12-10',
+    notes: 'Presented during SDO Congress parallel session.',
+    milestones: buildMilestones(3),
+  },
+  {
+    id: 'RP-2026-002',
+    title: 'Urban Heat Island Mitigation Using Satellite Thermal Imagery in Cebu',
+    fundingType: 'Non BERF',
+    fundingAgency: '',
+    schoolDivisionOffice: 'Cebu City',
+    researchers: [
+      {
+        id: 'res-1',
+        lastname: 'Reyes',
+        firstname: 'Lucia',
+        middlename: 'D.',
+        assignment: 'Office',
+        officeName: 'School Governance & Operations Division',
+        schoolId: '',
+      },
+    ],
+    authors: 'Reyes, Lucia D.',
+    category: 'Environmental Science',
+    venue: 'Cebu City',
+    stage: RESEARCH_STAGES[2],
+    progress: 40,
+    status: 'On Track',
+    priority: 'High',
+    targetDate: '2027-01-15',
+    lastUpdated: '2026-12-09',
+    notes: 'Completed report and last tranche liquidation submitted.',
+    milestones: buildMilestones(2),
+  },
+  {
+    id: 'RP-2026-003',
+    title: 'Zero-Knowledge Proofs for Privacy-Preserving Academic Credentialing',
+    fundingType: 'Others',
+    fundingAgency: 'DOST-PCIEERD',
+    schoolDivisionOffice: 'Mandaue City',
+    researchers: [
+      {
+        id: 'res-1',
+        lastname: 'Tan',
+        firstname: 'Kevin',
+        middlename: 'L.',
+        assignment: 'School',
+        schoolName: 'Mandaue City Comprehensive National High School',
+        schoolId: '303210',
+      },
+    ],
+    authors: 'Tan, Kevin L.',
+    category: 'Cybersecurity',
+    venue: 'Mandaue City',
+    stage: RESEARCH_STAGES[1],
+    progress: 20,
+    status: 'At Risk',
+    priority: 'Medium',
+    targetDate: '2027-01-05',
+    lastUpdated: '2026-12-04',
+    notes: 'First tranche liquidation under accounting review.',
+    milestones: buildMilestones(1),
+  },
+  {
+    id: 'RP-2026-004',
+    title: 'Multilingual Cebuano-English Code-Switched Sentiment Analysis',
+    fundingType: 'BERF',
+    fundingAgency: '',
+    schoolDivisionOffice: 'Cebu City',
+    researchers: [
+      {
+        id: 'res-1',
+        lastname: 'Bautista',
+        firstname: 'Ana',
+        middlename: 'C.',
+        assignment: 'School',
+        schoolName: 'Abellana National School',
+        schoolId: '303112',
+      },
+    ],
+    authors: 'Bautista, Ana C.',
+    category: 'Natural Language Processing',
+    venue: 'Cebu City',
+    stage: RESEARCH_STAGES[4],
+    progress: 80,
+    status: 'On Track',
+    priority: 'High',
+    targetDate: '2026-12-28',
+    lastUpdated: '2026-12-10',
+    notes: 'Adopted in division SIP and reading intervention program.',
+    milestones: buildMilestones(4),
+  },
+  {
+    id: 'RP-2026-005',
+    title: 'Solar Microgrid Load Forecasting with Physics-Informed Neural Networks',
+    fundingType: 'Others',
+    fundingAgency: 'CHED Research Grant',
+    schoolDivisionOffice: 'Lapu-lapu City',
+    researchers: [
+      {
+        id: 'res-1',
+        lastname: 'Dela Cruz',
+        firstname: 'Ramon',
+        middlename: 'S.',
+        assignment: 'Office',
+        officeName: 'Curriculum Implementation Division',
+        schoolId: '',
+      },
+    ],
+    authors: 'Dela Cruz, Ramon S.',
+    category: 'Renewable Energy',
+    venue: 'Lapu-lapu City',
+    stage: RESEARCH_STAGES[5],
+    progress: 100,
+    status: 'Completed',
+    priority: 'High',
+    targetDate: '2026-12-18',
+    lastUpdated: '2026-12-11',
+    notes: 'Archived in SieteSuri Compendium and e-Saliksik.',
+    milestones: buildMilestones(5),
+  },
+  {
+    id: 'RP-2026-006',
+    title: 'Blockchain-Based Supply Chain Traceability for Philippine Agriculture',
+    fundingType: 'Non BERF',
+    fundingAgency: '',
+    schoolDivisionOffice: 'Cebu Province',
+    researchers: [
+      {
+        id: 'res-1',
+        lastname: 'Gomez',
+        firstname: 'Marco',
+        middlename: 'E.',
+        assignment: 'School',
+        schoolName: 'Talisay City Science High School',
+        schoolId: '303305',
+      },
+    ],
+    authors: 'Gomez, Marco E.',
+    category: 'Information Systems',
+    venue: 'Cebu Province',
+    stage: RESEARCH_STAGES[0],
+    progress: 0,
+    status: 'Delayed',
+    priority: 'Medium',
+    targetDate: '2026-12-15',
+    lastUpdated: '2026-11-28',
+    notes: 'Awaiting initial proposal and first tranche submission.',
+    milestones: buildMilestones(0),
+  },
+];
+
+export async function readPapers(): Promise<ResearchPaper[]> {
+  try {
+    const raw = await fs.readFile(PAPERS_FILE, 'utf-8');
+    const parsed = JSON.parse(raw) as ResearchPaper[];
+    return Array.isArray(parsed) ? parsed : SEED_PAPERS;
+  } catch {
+    await writePapers(SEED_PAPERS);
+    return SEED_PAPERS;
+  }
+}
+
+export async function writePapers(papers: ResearchPaper[]): Promise<void> {
+  await fs.mkdir(path.dirname(PAPERS_FILE), { recursive: true });
+  await fs.writeFile(PAPERS_FILE, JSON.stringify(papers, null, 2), 'utf-8');
+}
+
+export async function readUsers(): Promise<SystemUser[]> {
+  try {
+    const raw = await fs.readFile(USERS_FILE, 'utf-8');
+    const parsed = JSON.parse(raw) as SystemUser[];
+    return Array.isArray(parsed) ? parsed : SEED_USERS;
+  } catch {
+    await writeUsers(SEED_USERS);
+    return SEED_USERS;
+  }
+}
+
+export async function writeUsers(users: SystemUser[]): Promise<void> {
+  await fs.mkdir(path.dirname(USERS_FILE), { recursive: true });
+  await fs.writeFile(USERS_FILE, JSON.stringify(users, null, 2), 'utf-8');
+}

@@ -1,0 +1,32 @@
+[
+  {
+    "username": "habasa",
+    "password": "tmp12345",
+    "email": "h.abasa@research.gov.ph",
+    "officeDivision": "Research & Development Division",
+    "firstname": "Hannah",
+    "lastname": "Abasa",
+    "middlename": "M.",
+    "canUpload": true
+  },
+  {
+    "username": "msantos",
+    "password": "tmp12345",
+    "email": "m.santos@research.gov.ph",
+    "officeDivision": "Data Science & AI Office",
+    "firstname": "Miguel",
+    "lastname": "Santos",
+    "middlename": "R.",
+    "canUpload": true
+  },
+  {
+    "username": "lreyes",
+    "password": "tmp12345",
+    "email": "l.reyes@research.gov.ph",
+    "officeDivision": "Environmental Monitoring Unit",
+    "firstname": "Lucia",
+    "lastname": "Reyes",
+    "middlename": "D.",
+    "canUpload": false
+  }
+]
