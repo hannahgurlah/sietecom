@@ -2,10 +2,17 @@ import { promises as fs } from 'fs';
 import path from 'path';
 import {
   DEFAULT_MILESTONE_LABELS,
+  FundingType,
+  Milestone,
+  PaperStatus,
+  Priority,
   RESEARCH_STAGES,
   ResearchPaper,
+  ResearchStage,
+  Researcher,
 } from '@/types/paper';
 import { SystemUser } from '@/types/user';
+import { isSupabaseConfigured, supabaseRequest } from '@/lib/supabase';
 
 const PAPERS_FILE = path.join(process.cwd(), 'data', 'papers.json');
 const USERS_FILE = path.join(process.cwd(), 'data', 'users.json');
@@ -247,7 +254,121 @@ const SEED_PAPERS: ResearchPaper[] = [
   },
 ];
 
+interface SupabasePaperRow {
+  id: string;
+  title: string;
+  funding_type: string;
+  funding_agency: string;
+  school_division_office: string;
+  researchers: Researcher[];
+  authors: string;
+  category: string;
+  venue: string;
+  stage: string;
+  progress: number;
+  status: string;
+  priority: string;
+  target_date: string;
+  last_updated: string;
+  notes: string;
+  milestones: Milestone[];
+}
+
+interface SupabaseUserRow {
+  username: string;
+  password: string;
+  email: string;
+  office_division: string;
+  firstname: string;
+  lastname: string;
+  middlename: string;
+  can_upload: boolean;
+}
+
+function fromPaperRow(row: SupabasePaperRow): ResearchPaper {
+  return {
+    id: row.id,
+    title: row.title,
+    fundingType: (row.funding_type || 'BERF') as FundingType,
+    fundingAgency: row.funding_agency || '',
+    schoolDivisionOffice: row.school_division_office || 'Cebu City',
+    researchers: Array.isArray(row.researchers) ? row.researchers : [],
+    authors: row.authors || '',
+    category: row.category || '',
+    venue: row.venue || '',
+    stage: (row.stage || RESEARCH_STAGES[0]) as ResearchStage,
+    progress: Number(row.progress) || 0,
+    status: (row.status || 'On Track') as PaperStatus,
+    priority: (row.priority || 'Medium') as Priority,
+    targetDate: row.target_date || '',
+    lastUpdated: row.last_updated || '',
+    notes: row.notes || '',
+    milestones: Array.isArray(row.milestones)
+      ? row.milestones
+      : buildMilestones(0),
+  };
+}
+
+function toPaperRow(paper: ResearchPaper): SupabasePaperRow {
+  return {
+    id: paper.id,
+    title: paper.title,
+    funding_type: paper.fundingType,
+    funding_agency: paper.fundingAgency || '',
+    school_division_office: paper.schoolDivisionOffice || '',
+    researchers: paper.researchers || [],
+    authors: paper.authors || '',
+    category: paper.category || '',
+    venue: paper.venue || '',
+    stage: paper.stage,
+    progress: paper.progress,
+    status: paper.status,
+    priority: paper.priority,
+    target_date: paper.targetDate || '',
+    last_updated: paper.lastUpdated || '',
+    notes: paper.notes || '',
+    milestones: paper.milestones || [],
+  };
+}
+
+function fromUserRow(row: SupabaseUserRow): SystemUser {
+  return {
+    username: row.username,
+    password: row.password,
+    email: row.email || '',
+    officeDivision: row.office_division || 'General Office',
+    firstname: row.firstname || '',
+    lastname: row.lastname || '',
+    middlename: row.middlename || '',
+    canUpload: Boolean(row.can_upload),
+  };
+}
+
+function toUserRow(user: SystemUser): SupabaseUserRow {
+  return {
+    username: user.username,
+    password: user.password,
+    email: user.email || '',
+    office_division: user.officeDivision || 'General Office',
+    firstname: user.firstname || '',
+    lastname: user.lastname || '',
+    middlename: user.middlename || '',
+    can_upload: Boolean(user.canUpload),
+  };
+}
+
 export async function readPapers(): Promise<ResearchPaper[]> {
+  if (isSupabaseConfigured()) {
+    const rows = await supabaseRequest<SupabasePaperRow[]>(
+      'papers?select=*&order=id.asc'
+    );
+    if (!rows || rows.length === 0) {
+      await writePapers(SEED_PAPERS);
+      return SEED_PAPERS;
+    }
+    return rows.map(fromPaperRow);
+  }
+
   try {
     const raw = await fs.readFile(PAPERS_FILE, 'utf-8');
     const parsed = JSON.parse(raw) as ResearchPaper[];
@@ -259,11 +380,46 @@ export async function readPapers(): Promise<ResearchPaper[]> {
 }
 
 export async function writePapers(papers: ResearchPaper[]): Promise<void> {
+  if (isSupabaseConfigured()) {
+    if (papers.length > 0) {
+      await supabaseRequest<SupabasePaperRow[]>('papers?on_conflict=id', {
+        method: 'POST',
+        headers: {
+          Prefer: 'resolution=merge-duplicates,return=minimal',
+        },
+        body: JSON.stringify(papers.map(toPaperRow)),
+      });
+
+      const keepIds = papers
+        .map((p) => `"${p.id.replace(/"/g, '')}"`)
+        .join(',');
+      await supabaseRequest<void>(`papers?id=not.in.(${keepIds})`, {
+        method: 'DELETE',
+      });
+    } else {
+      await supabaseRequest<void>('papers?id=neq.__none__', {
+        method: 'DELETE',
+      });
+    }
+    return;
+  }
+
   await fs.mkdir(path.dirname(PAPERS_FILE), { recursive: true });
   await fs.writeFile(PAPERS_FILE, JSON.stringify(papers, null, 2), 'utf-8');
 }
 
 export async function readUsers(): Promise<SystemUser[]> {
+  if (isSupabaseConfigured()) {
+    const rows = await supabaseRequest<SupabaseUserRow[]>(
+      'users?select=*&order=username.asc'
+    );
+    if (!rows || rows.length === 0) {
+      await writeUsers(SEED_USERS);
+      return SEED_USERS;
+    }
+    return rows.map(fromUserRow);
+  }
+
   try {
     const raw = await fs.readFile(USERS_FILE, 'utf-8');
     const parsed = JSON.parse(raw) as SystemUser[];
@@ -275,6 +431,26 @@ export async function readUsers(): Promise<SystemUser[]> {
 }
 
 export async function writeUsers(users: SystemUser[]): Promise<void> {
+  if (isSupabaseConfigured()) {
+    if (users.length > 0) {
+      await supabaseRequest<SupabaseUserRow[]>('users?on_conflict=username', {
+        method: 'POST',
+        headers: {
+          Prefer: 'resolution=merge-duplicates,return=minimal',
+        },
+        body: JSON.stringify(users.map(toUserRow)),
+      });
+
+      const keepUsernames = users
+        .map((u) => `"${u.username.replace(/"/g, '')}"`)
+        .join(',');
+      await supabaseRequest<void>(`users?username=not.in.(${keepUsernames})`, {
+        method: 'DELETE',
+      });
+    }
+    return;
+  }
+
   await fs.mkdir(path.dirname(USERS_FILE), { recursive: true });
   await fs.writeFile(USERS_FILE, JSON.stringify(users, null, 2), 'utf-8');
 }
